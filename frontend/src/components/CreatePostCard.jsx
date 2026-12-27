@@ -1,6 +1,6 @@
 import AddPhotoAlternateRoundedIcon from '@mui/icons-material/AddPhotoAlternateRounded'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
-import SendRoundedIcon from '@mui/icons-material/SendRounded'
+import SentimentSatisfiedAltRoundedIcon from '@mui/icons-material/SentimentSatisfiedAltRounded'
 import {
   Alert,
   Avatar,
@@ -10,13 +10,16 @@ import {
   CardContent,
   Divider,
   IconButton,
+  Popover,
   Stack,
   TextField,
+  Tooltip,
   Typography,
 } from '@mui/material'
 import { useEffect, useRef, useState } from 'react'
 import { apiRequest } from '../api/client.js'
 import { useAuth } from '../context/useAuth.js'
+import { BLUE_GRADIENT } from '../theme.js'
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -26,15 +29,37 @@ const ALLOWED_IMAGE_TYPES = new Set([
   'image/gif',
 ])
 
-function CreatePostCard({ onPostCreated, inputRef }) {
+const QUICK_EMOJIS = [
+  '😀',
+  '😂',
+  '😍',
+  '🥳',
+  '🔥',
+  '👏',
+  '🙌',
+  '❤️',
+  '👍',
+  '✨',
+  '🚀',
+  '🎉',
+  '😎',
+  '🤔',
+  '💯',
+  '📸',
+]
+
+function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
   const { user } = useAuth()
   const fileInputRef = useRef(null)
+  const localInputRef = useRef(null)
+  const resolvedInputRef = inputRef || localInputRef
 
   const [text, setText] = useState('')
   const [imageFile, setImageFile] = useState(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [emojiAnchor, setEmojiAnchor] = useState(null)
 
   useEffect(() => {
     return () => {
@@ -71,6 +96,13 @@ function CreatePostCard({ onPostCreated, inputRef }) {
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
+  function handleInsertEmoji(emoji) {
+    setText((prev) => `${prev}${emoji}`.slice(0, 1000))
+    if (error) setError('')
+    setEmojiAnchor(null)
+    resolvedInputRef.current?.focus()
+  }
+
   async function handleSubmit(event) {
     event.preventDefault()
     setError('')
@@ -102,30 +134,46 @@ function CreatePostCard({ onPostCreated, inputRef }) {
     }
   }
 
-  const canSubmit = Boolean(text.trim() || imageFile) && !submitting
+  const hasContent = Boolean(text.trim() || imageFile)
 
   return (
     <Card>
-      <CardContent
-        sx={{
-          p: { xs: 1.75, sm: 2.25 },
-          '&:last-child': { pb: { xs: 1.75, sm: 2.25 } },
-        }}
-      >
+      <CardContent sx={{ p: '12px', '&:last-child': { pb: '12px' } }}>
         <Stack
-          spacing={1.5}
+          spacing={1.25}
           component="form"
           onSubmit={handleSubmit}
           noValidate
         >
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <Typography
+              variant="subtitle2"
+              fontWeight={700}
+              sx={{ fontSize: 15 }}
+            >
+              Create Post
+            </Typography>
+            {text.length > 0 && (
+              <Typography variant="caption" color="text.secondary">
+                {text.length}/1000
+              </Typography>
+            )}
+          </Box>
+
           <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.25 }}>
             <Avatar
               sx={{
-                width: { xs: 36, sm: 40 },
-                height: { xs: 36, sm: 40 },
-                bgcolor: 'primary.main',
+                width: 36,
+                height: 36,
+                background: BLUE_GRADIENT,
+                fontSize: '0.875rem',
                 fontWeight: 700,
-                fontSize: { xs: '0.9rem', sm: '1rem' },
                 mt: 0.25,
                 flexShrink: 0,
               }}
@@ -133,42 +181,52 @@ function CreatePostCard({ onPostCreated, inputRef }) {
               {user.username.charAt(0).toUpperCase()}
             </Avatar>
 
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography
-                variant="subtitle2"
-                fontWeight={700}
-                sx={{ mb: 0.75 }}
-              >
-                @{user.username}
-              </Typography>
-              <TextField
-                inputRef={inputRef}
-                placeholder="Share a thought, update, or photo..."
-                multiline
-                minRows={2}
-                maxRows={6}
-                size="small"
-                value={text}
-                onChange={(e) => {
-                  setText(e.target.value)
-                  if (error) setError('')
-                }}
-                slotProps={{ htmlInput: { maxLength: 1000 } }}
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    bgcolor: 'background.default',
+            <TextField
+              inputRef={resolvedInputRef}
+              autoFocus={autoFocus}
+              placeholder="What's on your mind?"
+              multiline
+              minRows={2}
+              maxRows={6}
+              size="small"
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value)
+                if (error) setError('')
+              }}
+              slotProps={{
+                htmlInput: {
+                  maxLength: 1000,
+                  style: { fontSize: '14px' },
+                },
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  bgcolor: '#f1f5f9',
+                  borderRadius: '12px',
+                  fontSize: '14px',
+                },
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: 'transparent',
+                },
+                '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline':
+                  {
+                    borderColor: '#cbd5e1',
                   },
-                }}
-                fullWidth
-              />
-            </Box>
+                '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
+                  {
+                    borderColor: 'primary.main',
+                  },
+              }}
+              fullWidth
+            />
           </Box>
 
           {previewUrl && (
             <Box
               sx={{
                 position: 'relative',
-                borderRadius: 2.5,
+                borderRadius: '10px',
                 overflow: 'hidden',
                 border: '1px solid',
                 borderColor: 'divider',
@@ -182,24 +240,25 @@ function CreatePostCard({ onPostCreated, inputRef }) {
                 sx={{
                   display: 'block',
                   width: '100%',
-                  maxHeight: { xs: 240, sm: 280 },
+                  maxHeight: 260,
                   objectFit: 'cover',
                 }}
               />
               <IconButton
-                size="small"
                 onClick={handleRemoveImage}
                 aria-label="Remove selected image"
                 sx={{
                   position: 'absolute',
-                  top: 8,
-                  right: 8,
+                  top: 6,
+                  right: 6,
+                  width: 44,
+                  height: 44,
                   bgcolor: 'rgba(15, 23, 42, 0.72)',
                   color: '#fff',
                   '&:hover': { bgcolor: 'rgba(15, 23, 42, 0.9)' },
                 }}
               >
-                <CloseRoundedIcon fontSize="small" />
+                <CloseRoundedIcon sx={{ fontSize: 20 }} />
               </IconButton>
             </Box>
           )}
@@ -213,11 +272,10 @@ function CreatePostCard({ onPostCreated, inputRef }) {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              flexWrap: 'wrap',
               gap: 1,
             }}
           >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -225,36 +283,80 @@ function CreatePostCard({ onPostCreated, inputRef }) {
                 hidden
                 onChange={handleFileChange}
               />
-              <Button
-                type="button"
-                variant="outlined"
-                size="small"
-                startIcon={<AddPhotoAlternateRoundedIcon />}
-                onClick={() => fileInputRef.current?.click()}
-                disabled={submitting}
-              >
-                {imageFile ? 'Change photo' : 'Photo'}
-              </Button>
-              {text.length > 0 && (
-                <Typography variant="caption" color="text.secondary">
-                  {text.length}/1000
-                </Typography>
-              )}
+              <Tooltip title="Add photo">
+                <IconButton
+                  type="button"
+                  color="primary"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={submitting}
+                  aria-label="Add photo"
+                  sx={{ width: 44, height: 44 }}
+                >
+                  <AddPhotoAlternateRoundedIcon sx={{ fontSize: 22 }} />
+                </IconButton>
+              </Tooltip>
+
+              <Tooltip title="Add emoji">
+                <IconButton
+                  type="button"
+                  color="primary"
+                  onClick={(e) => setEmojiAnchor(e.currentTarget)}
+                  disabled={submitting}
+                  aria-label="Add emoji"
+                  sx={{ width: 44, height: 44 }}
+                >
+                  <SentimentSatisfiedAltRoundedIcon sx={{ fontSize: 22 }} />
+                </IconButton>
+              </Tooltip>
             </Box>
 
             <Button
               type="submit"
               variant="contained"
-              size="small"
-              endIcon={<SendRoundedIcon />}
-              disabled={!canSubmit}
-              sx={{ px: 2, py: 0.75 }}
+              disabled={!hasContent || submitting}
+              sx={{
+                borderRadius: 999,
+                px: 3,
+                minHeight: 44,
+                boxShadow: 'none',
+                background: BLUE_GRADIENT,
+                '&.Mui-disabled': {
+                  background: '#e2e8f0',
+                  color: '#64748b',
+                },
+              }}
             >
               {submitting ? 'Posting...' : 'Post'}
             </Button>
           </Box>
         </Stack>
       </CardContent>
+
+      <Popover
+        open={Boolean(emojiAnchor)}
+        anchorEl={emojiAnchor}
+        onClose={() => setEmojiAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      >
+        <Box
+          sx={{
+            p: 1,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(4, 1fr)',
+            gap: 0.5,
+          }}
+        >
+          {QUICK_EMOJIS.map((emoji) => (
+            <IconButton
+              key={emoji}
+              onClick={() => handleInsertEmoji(emoji)}
+              sx={{ fontSize: '1.15rem', width: 44, height: 44 }}
+            >
+              {emoji}
+            </IconButton>
+          ))}
+        </Box>
+      </Popover>
     </Card>
   )
 }

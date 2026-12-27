@@ -43,9 +43,21 @@ export async function getPosts(req, res, next) {
       Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(rawLimit, 20) : 10
     const skip = (page - 1) * limit
 
+    const filter = {}
+    if (typeof req.query.userId === 'string' && req.query.userId.trim()) {
+      const userId = req.query.userId.trim()
+      if (!mongoose.isValidObjectId(userId)) {
+        throw new AppError('Invalid userId filter', 400)
+      }
+      filter.userId = userId
+    }
+
     const [posts, total] = await Promise.all([
-      Post.find().sort({ createdAt: -1, _id: -1 }).skip(skip).limit(limit),
-      Post.countDocuments(),
+      Post.find(filter)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip(skip)
+        .limit(limit),
+      Post.countDocuments(filter),
     ])
 
     const totalPages = Math.max(1, Math.ceil(total / limit))

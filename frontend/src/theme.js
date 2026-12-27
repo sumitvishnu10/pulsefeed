@@ -1,5 +1,8 @@
 import { createTheme } from '@mui/material/styles'
 
+export const BLUE_GRADIENT =
+  'linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0ea5e9 100%)'
+
 const theme = createTheme({
   palette: {
     mode: 'light',
@@ -12,7 +15,7 @@ const theme = createTheme({
       main: '#f43f5e',
     },
     background: {
-      default: '#f1f5f9',
+      default: '#f3f5f9',
       paper: '#ffffff',
     },
     text: {
@@ -22,7 +25,7 @@ const theme = createTheme({
     divider: '#e2e8f0',
   },
   shape: {
-    borderRadius: 16,
+    borderRadius: 12,
   },
   typography: {
     fontFamily: [
@@ -33,6 +36,9 @@ const theme = createTheme({
       'Roboto',
       'sans-serif',
     ].join(','),
+    body1: {
+      fontSize: '0.875rem',
+    },
     button: {
       textTransform: 'none',
       fontWeight: 600,
@@ -45,16 +51,26 @@ const theme = createTheme({
       },
       styleOverrides: {
         root: {
-          border: '1px solid #e2e8f0',
-          boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
-          borderRadius: 16,
+          backgroundColor: '#ffffff',
+          border: '1px solid #e6ecf5',
+          boxShadow: '0 2px 10px rgba(15, 23, 42, 0.05)',
+          borderRadius: 12,
         },
       },
     },
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: 10,
+          borderRadius: 999,
+          minHeight: 44,
+        },
+      },
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: {
+          minWidth: 44,
+          minHeight: 44,
         },
       },
     },

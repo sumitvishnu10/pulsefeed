@@ -1,6 +1,7 @@
 import { Box, CircularProgress } from '@mui/material'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/useAuth.js'
+import AppShell from './AppShell.jsx'
 
 export function ProtectedRoute({ children }) {
   const { isAuthenticated, authLoading } = useAuth()
@@ -8,16 +9,18 @@ export function ProtectedRoute({ children }) {
 
   if (authLoading) {
     return (
-      <Box
-        sx={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <CircularProgress />
-      </Box>
+      <AppShell>
+        <Box
+          sx={{
+            py: 10,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <CircularProgress />
+        </Box>
+      </AppShell>
     )
   }
 
@@ -33,16 +36,18 @@ export function GuestRoute({ children }) {
 
   if (authLoading) {
     return (
-      <Box
-        sx={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <CircularProgress />
-      </Box>
+      <AppShell>
+        <Box
+          sx={{
+            py: 10,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <CircularProgress />
+        </Box>
+      </AppShell>
     )
   }
 

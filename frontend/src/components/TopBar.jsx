@@ -1,17 +1,17 @@
-import LogoutIcon from '@mui/icons-material/Logout'
+import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import {
   AppBar,
   Avatar,
   Box,
   Button,
-  Chip,
-  Container,
   IconButton,
   Toolbar,
   Tooltip,
+  Typography,
 } from '@mui/material'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth.js'
+import { BLUE_GRADIENT } from '../theme.js'
 import BrandLogo from './BrandLogo.jsx'
 
 function TopBar() {
@@ -29,18 +29,29 @@ function TopBar() {
       color="inherit"
       elevation={0}
       sx={{
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'rgba(255, 255, 255, 0.92)',
-        backdropFilter: 'blur(8px)',
+        bgcolor: 'transparent',
+        boxShadow: 'none',
       }}
     >
-      <Container maxWidth="sm" disableGutters>
+      <Box
+        sx={{
+          width: '100%',
+          maxWidth: 420,
+          mx: 'auto',
+          bgcolor: '#ffffff',
+          borderBottom: '1px solid #e6ecf5',
+          borderLeft: { xs: 'none', sm: '1px solid #e6ecf5' },
+          borderRight: { xs: 'none', sm: '1px solid #e6ecf5' },
+          boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)',
+        }}
+      >
         <Toolbar
+          disableGutters
           sx={{
             justifyContent: 'space-between',
-            px: { xs: 1.5, sm: 2 },
-            minHeight: { xs: 56, sm: 62 },
+            px: '12px',
+            height: 56,
+            minHeight: '56px !important',
             gap: 1,
           }}
         >
@@ -49,12 +60,28 @@ function TopBar() {
             to="/"
             sx={{
               textDecoration: 'none',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              flexShrink: 0,
+              gap: 1,
+              minWidth: 0,
+              minHeight: 44,
             }}
           >
-            <BrandLogo size={28} />
+            <BrandLogo size={26} />
+            <Typography
+              variant="subtitle2"
+              component="span"
+              sx={{
+                fontWeight: 700,
+                color: 'text.secondary',
+                borderLeft: '1px solid',
+                borderColor: 'divider',
+                pl: 1,
+                lineHeight: 1.1,
+              }}
+            >
+              Social
+            </Typography>
           </Box>
 
           {isAuthenticated ? (
@@ -62,46 +89,58 @@ function TopBar() {
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 0.75,
-                minWidth: 0,
+                gap: 0.25,
+                flexShrink: 0,
               }}
             >
-              <Chip
-                avatar={
-                  <Avatar sx={{ bgcolor: 'primary.main', color: '#fff' }}>
+              <Tooltip title={`@${user.username}`}>
+                <IconButton
+                  component={RouterLink}
+                  to="/profile"
+                  aria-label="Open profile"
+                  sx={{ width: 44, height: 44, p: 0 }}
+                >
+                  <Avatar
+                    sx={{
+                      width: 34,
+                      height: 34,
+                      background: BLUE_GRADIENT,
+                      color: '#ffffff',
+                      fontSize: '0.875rem',
+                      fontWeight: 700,
+                    }}
+                  >
                     {user.username.charAt(0).toUpperCase()}
                   </Avatar>
-                }
-                label={`@${user.username}`}
-                variant="outlined"
-                size="small"
-                sx={{
-                  fontWeight: 600,
-                  maxWidth: { xs: 135, sm: 220 },
-                  '& .MuiChip-label': {
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  },
-                }}
-              />
+                </IconButton>
+              </Tooltip>
+
               <Tooltip title="Log out">
                 <IconButton
                   onClick={handleLogout}
                   color="default"
-                  size="small"
                   aria-label="Log out"
+                  sx={{ width: 44, height: 44 }}
                 >
-                  <LogoutIcon fontSize="small" />
+                  <LogoutRoundedIcon sx={{ fontSize: 20 }} />
                 </IconButton>
               </Tooltip>
             </Box>
           ) : (
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                flexShrink: 0,
+              }}
+            >
               <Button
                 component={RouterLink}
                 to="/login"
                 size="small"
                 color="inherit"
+                sx={{ px: 1.5, minHeight: 44 }}
               >
                 Log in
               </Button>
@@ -110,13 +149,19 @@ function TopBar() {
                 to="/signup"
                 size="small"
                 variant="contained"
+                sx={{
+                  px: 1.75,
+                  minHeight: 44,
+                  background: BLUE_GRADIENT,
+                  boxShadow: 'none',
+                }}
               >
                 Sign up
               </Button>
             </Box>
           )}
         </Toolbar>
-      </Container>
+      </Box>
     </AppBar>
   )
 }

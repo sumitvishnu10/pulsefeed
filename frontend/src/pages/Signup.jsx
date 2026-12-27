@@ -1,12 +1,11 @@
-import Visibility from '@mui/icons-material/Visibility'
-import VisibilityOff from '@mui/icons-material/VisibilityOff'
+import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded'
+import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded'
 import {
   Alert,
   Box,
   Button,
   Card,
   CardContent,
-  Container,
   IconButton,
   InputAdornment,
   Link,
@@ -16,8 +15,10 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
+import AppShell from '../components/AppShell.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
 import { useAuth } from '../context/useAuth.js'
+import { BLUE_GRADIENT } from '../theme.js'
 
 function Signup() {
   const { signup } = useAuth()
@@ -66,32 +67,25 @@ function Signup() {
   }
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        py: 4,
-      }}
-    >
-      <Container maxWidth="xs" sx={{ px: { xs: 1.5, sm: 2 } }}>
-        <Card sx={{ p: { xs: 0.5, sm: 2 } }}>
-          <CardContent>
+    <AppShell>
+      <Box sx={{ py: 1.5 }}>
+        <Card>
+          <CardContent sx={{ p: '12px', py: 2.5, '&:last-child': { pb: 2.5 } }}>
             <Stack
-              spacing={2.5}
+              spacing={2}
               component="form"
               onSubmit={handleSubmit}
               noValidate
             >
               <Box sx={{ textAlign: 'center' }}>
-                <BrandLogo size={34} />
-                <Typography variant="h5" sx={{ mt: 2, fontWeight: 700 }}>
+                <BrandLogo size={32} />
+                <Typography variant="h6" sx={{ mt: 1.5, fontWeight: 800 }}>
                   Create your account
                 </Typography>
                 <Typography
                   variant="body2"
                   color="text.secondary"
-                  sx={{ mt: 0.5 }}
+                  sx={{ mt: 0.5, fontSize: '14px' }}
                 >
                   Join PulseFeed and start sharing updates
                 </Typography>
@@ -138,8 +132,13 @@ function Signup() {
                           aria-label={
                             showPassword ? 'Hide password' : 'Show password'
                           }
+                          sx={{ width: 44, height: 44 }}
                         >
-                          {showPassword ? <VisibilityOff /> : <Visibility />}
+                          {showPassword ? (
+                            <VisibilityOffRoundedIcon sx={{ fontSize: 20 }} />
+                          ) : (
+                            <VisibilityRoundedIcon sx={{ fontSize: 20 }} />
+                          )}
                         </IconButton>
                       </InputAdornment>
                     ),
@@ -150,10 +149,13 @@ function Signup() {
               <Button
                 type="submit"
                 variant="contained"
-                size="large"
                 disabled={submitting}
                 fullWidth
-                sx={{ py: 1.25 }}
+                sx={{
+                  minHeight: 44,
+                  background: BLUE_GRADIENT,
+                  boxShadow: '0 6px 16px rgba(37, 99, 235, 0.25)',
+                }}
               >
                 {submitting ? 'Creating account...' : 'Sign up'}
               </Button>
@@ -162,6 +164,7 @@ function Signup() {
                 variant="body2"
                 color="text.secondary"
                 textAlign="center"
+                sx={{ fontSize: '14px' }}
               >
                 Already have an account?{' '}
                 <Link
@@ -169,6 +172,11 @@ function Signup() {
                   to="/login"
                   underline="hover"
                   fontWeight={600}
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    minHeight: 44,
+                  }}
                 >
                   Log in
                 </Link>
@@ -176,8 +184,8 @@ function Signup() {
             </Stack>
           </CardContent>
         </Card>
-      </Container>
-    </Box>
+      </Box>
+    </AppShell>
   )
 }
 

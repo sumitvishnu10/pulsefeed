@@ -28,6 +28,7 @@ import {
 import { useRef, useState } from 'react'
 import { apiRequest } from '../api/client.js'
 import { useAuth } from '../context/useAuth.js'
+import { BLUE_GRADIENT } from '../theme.js'
 import { formatFullDate, formatRelativeTime } from '../utils/formatTime.js'
 
 function formatLikedSummary(likes) {
@@ -47,6 +48,7 @@ function PostCard({ post, onPostUpdated }) {
   const [commentsOpen, setCommentsOpen] = useState(false)
   const [likesDialogOpen, setLikesDialogOpen] = useState(false)
   const [imagePreviewOpen, setImagePreviewOpen] = useState(false)
+  const [likePopping, setLikePopping] = useState(false)
   const [commentText, setCommentText] = useState('')
   const [commentSending, setCommentSending] = useState(false)
   const [actionError, setActionError] = useState('')
@@ -59,6 +61,11 @@ function PostCard({ post, onPostUpdated }) {
     if (likeInFlightRef.current) return
     likeInFlightRef.current = true
     setActionError('')
+
+    if (!isLiked) {
+      setLikePopping(true)
+      setTimeout(() => setLikePopping(false), 300)
+    }
 
     const previousPost = post
     const nextLikes = isLiked
@@ -139,33 +146,18 @@ function PostCard({ post, onPostUpdated }) {
     }
   }
 
-  const previewComments = comments.slice(-2)
-
   return (
-    <Card
-      sx={{
-        transition: 'box-shadow 0.2s ease, border-color 0.2s ease',
-        '&:hover': {
-          borderColor: '#cbd5e1',
-          boxShadow: '0 4px 14px rgba(15, 23, 42, 0.06)',
-        },
-      }}
-    >
-      <CardContent
-        sx={{
-          p: { xs: 1.75, sm: 2.25 },
-          '&:last-child': { pb: { xs: 1.75, sm: 2 } },
-        }}
-      >
-        <Stack spacing={1.5}>
+    <Card>
+      <CardContent sx={{ p: '12px', '&:last-child': { pb: '12px' } }}>
+        <Stack spacing={1.25}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
             <Avatar
               sx={{
-                width: { xs: 36, sm: 40 },
-                height: { xs: 36, sm: 40 },
-                bgcolor: 'primary.main',
+                width: 36,
+                height: 36,
+                background: BLUE_GRADIENT,
+                fontSize: '0.875rem',
                 fontWeight: 700,
-                fontSize: { xs: '0.9rem', sm: '1rem' },
                 flexShrink: 0,
               }}
             >
@@ -173,14 +165,19 @@ function PostCard({ post, onPostUpdated }) {
             </Avatar>
 
             <Box sx={{ minWidth: 0, flex: 1 }}>
-              <Typography variant="subtitle2" fontWeight={700} noWrap>
+              <Typography
+                variant="subtitle2"
+                fontWeight={700}
+                noWrap
+                sx={{ fontSize: '14px', lineHeight: 1.25 }}
+              >
                 @{post.username}
               </Typography>
               <Tooltip title={formatFullDate(post.createdAt)} placement="right">
                 <Typography
                   variant="caption"
                   color="text.secondary"
-                  sx={{ display: 'inline-block' }}
+                  sx={{ display: 'inline-block', fontSize: '12px' }}
                 >
                   {formatRelativeTime(post.createdAt)}
                 </Typography>
@@ -192,10 +189,10 @@ function PostCard({ post, onPostUpdated }) {
             <Typography
               variant="body1"
               sx={{
+                fontSize: '14px',
                 whiteSpace: 'pre-line',
                 wordBreak: 'break-word',
-                lineHeight: 1.55,
-                fontSize: { xs: '0.95rem', sm: '1rem' },
+                lineHeight: 1.5,
               }}
             >
               {post.text}
@@ -215,7 +212,7 @@ function PostCard({ post, onPostUpdated }) {
               }}
               aria-label={`View full image from @${post.username}`}
               sx={{
-                borderRadius: 2.5,
+                borderRadius: '10px',
                 overflow: 'hidden',
                 border: '1px solid',
                 borderColor: 'divider',
@@ -231,7 +228,7 @@ function PostCard({ post, onPostUpdated }) {
                 sx={{
                   display: 'block',
                   width: '100%',
-                  maxHeight: { xs: 260, sm: 320 },
+                  maxHeight: 300,
                   objectFit: 'cover',
                 }}
               />
@@ -240,7 +237,7 @@ function PostCard({ post, onPostUpdated }) {
 
           <Divider />
 
-          <Stack spacing={0.75}>
+          <Stack spacing={0.25}>
             <Box
               sx={{
                 display: 'flex',
@@ -251,22 +248,25 @@ function PostCard({ post, onPostUpdated }) {
             >
               <Button
                 type="button"
-                size="small"
                 color={isLiked ? 'error' : 'inherit'}
                 onClick={handleToggleLike}
                 startIcon={
                   isLiked ? (
-                    <FavoriteRoundedIcon fontSize="small" />
+                    <FavoriteRoundedIcon
+                      className={likePopping ? 'like-pop' : ''}
+                      sx={{ fontSize: 18 }}
+                    />
                   ) : (
-                    <FavoriteBorderRoundedIcon fontSize="small" />
+                    <FavoriteBorderRoundedIcon sx={{ fontSize: 18 }} />
                   )
                 }
                 sx={{
-                  minWidth: 'auto',
-                  px: 1.25,
-                  py: 0.5,
+                  minWidth: 44,
+                  minHeight: 44,
+                  px: 1.75,
                   borderRadius: 999,
-                  bgcolor: isLiked ? 'rgba(244, 63, 94, 0.08)' : 'transparent',
+                  fontSize: '13px',
+                  bgcolor: isLiked ? 'rgba(244, 63, 94, 0.1)' : '#f1f5f9',
                   color: isLiked ? 'error.main' : 'text.secondary',
                 }}
               >
@@ -275,18 +275,20 @@ function PostCard({ post, onPostUpdated }) {
 
               <Button
                 type="button"
-                size="small"
                 color={commentsOpen ? 'primary' : 'inherit'}
                 onClick={() => setCommentsOpen((prev) => !prev)}
-                startIcon={<ChatBubbleOutlineRoundedIcon fontSize="small" />}
+                aria-expanded={commentsOpen}
+                aria-label="Toggle comments"
+                startIcon={
+                  <ChatBubbleOutlineRoundedIcon sx={{ fontSize: 18 }} />
+                }
                 sx={{
-                  minWidth: 'auto',
-                  px: 1.25,
-                  py: 0.5,
+                  minWidth: 44,
+                  minHeight: 44,
+                  px: 1.75,
                   borderRadius: 999,
-                  bgcolor: commentsOpen
-                    ? 'rgba(37, 99, 235, 0.08)'
-                    : 'transparent',
+                  fontSize: '13px',
+                  bgcolor: commentsOpen ? 'rgba(37, 99, 235, 0.1)' : '#f1f5f9',
                   color: commentsOpen ? 'primary.main' : 'text.secondary',
                 }}
               >
@@ -298,17 +300,16 @@ function PostCard({ post, onPostUpdated }) {
               <Box>
                 <Button
                   type="button"
-                  size="small"
                   variant="text"
                   onClick={() => setLikesDialogOpen(true)}
                   sx={{
-                    px: 0.5,
-                    py: 0.25,
-                    minWidth: 0,
-                    fontSize: '0.75rem',
+                    px: 0.75,
+                    minWidth: 44,
+                    minHeight: 44,
+                    fontSize: '12px',
                     color: 'text.secondary',
                     fontWeight: 500,
-                    textAlign: 'left',
+                    justifyContent: 'flex-start',
                   }}
                 >
                   {formatLikedSummary(likes)}
@@ -319,56 +320,20 @@ function PostCard({ post, onPostUpdated }) {
 
           {actionError && <Alert severity="error">{actionError}</Alert>}
 
-          {!commentsOpen && previewComments.length > 0 && (
-            <Stack
-              spacing={0.75}
-              sx={{
-                bgcolor: 'background.default',
-                borderRadius: 2.5,
-                px: 1.5,
-                py: 1,
-              }}
-            >
-              {comments.length > 2 && (
-                <Button
-                  type="button"
-                  size="small"
-                  onClick={() => setCommentsOpen(true)}
-                  sx={{
-                    alignSelf: 'flex-start',
-                    p: 0,
-                    minWidth: 0,
-                    fontSize: '0.75rem',
-                  }}
-                >
-                  View all {comments.length} comments
-                </Button>
-              )}
-              {previewComments.map((comment) => (
-                <Typography
-                  key={comment.id}
-                  variant="body2"
-                  sx={{ wordBreak: 'break-word' }}
-                >
-                  <Box component="span" sx={{ fontWeight: 700, mr: 0.75 }}>
-                    @{comment.username}
-                  </Box>
-                  {comment.text}
-                </Typography>
-              ))}
-            </Stack>
-          )}
-
           <Collapse in={commentsOpen} timeout="auto" unmountOnExit>
-            <Stack spacing={1.5} sx={{ pt: 0.5 }}>
+            <Stack spacing={1.25} sx={{ pt: 0.5 }}>
               <Divider />
 
               {comments.length === 0 ? (
-                <Typography variant="body2" color="text.secondary">
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ fontSize: '13px' }}
+                >
                   No comments yet. Be the first to comment!
                 </Typography>
               ) : (
-                <Stack spacing={1.25}>
+                <Stack spacing={1}>
                   {comments.map((comment) => (
                     <Box
                       key={comment.id}
@@ -383,7 +348,7 @@ function PostCard({ post, onPostUpdated }) {
                           width: 28,
                           height: 28,
                           fontSize: '0.75rem',
-                          bgcolor: 'primary.light',
+                          background: BLUE_GRADIENT,
                           fontWeight: 700,
                           mt: 0.25,
                           flexShrink: 0,
@@ -395,10 +360,10 @@ function PostCard({ post, onPostUpdated }) {
                         sx={{
                           flex: 1,
                           minWidth: 0,
-                          bgcolor: 'background.default',
-                          borderRadius: 2.5,
+                          bgcolor: '#f1f5f9',
+                          borderRadius: '10px',
                           px: 1.25,
-                          py: 1,
+                          py: 0.875,
                         }}
                       >
                         <Box
@@ -426,6 +391,7 @@ function PostCard({ post, onPostUpdated }) {
                           variant="body2"
                           sx={{
                             mt: 0.25,
+                            fontSize: '13px',
                             whiteSpace: 'pre-line',
                             wordBreak: 'break-word',
                           }}
@@ -442,7 +408,7 @@ function PostCard({ post, onPostUpdated }) {
                 component="form"
                 onSubmit={handleCommentSubmit}
                 noValidate
-                sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
               >
                 <TextField
                   size="small"
@@ -452,8 +418,17 @@ function PostCard({ post, onPostUpdated }) {
                     setCommentText(e.target.value)
                     if (actionError) setActionError('')
                   }}
-                  slotProps={{ htmlInput: { maxLength: 500 } }}
+                  slotProps={{
+                    htmlInput: { maxLength: 500, style: { fontSize: '14px' } },
+                  }}
                   disabled={commentSending}
+                  sx={{
+                    '& .MuiOutlinedInput-root': {
+                      borderRadius: 999,
+                      bgcolor: '#f1f5f9',
+                      minHeight: 44,
+                    },
+                  }}
                   fullWidth
                 />
                 <IconButton
@@ -461,8 +436,9 @@ function PostCard({ post, onPostUpdated }) {
                   color="primary"
                   disabled={!commentText.trim() || commentSending}
                   aria-label="Send comment"
+                  sx={{ width: 44, height: 44 }}
                 >
-                  <SendRoundedIcon fontSize="small" />
+                  <SendRoundedIcon sx={{ fontSize: 20 }} />
                 </IconButton>
               </Box>
             </Stack>
@@ -481,16 +457,17 @@ function PostCard({ post, onPostUpdated }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            py: 1.5,
+            py: 1,
+            pr: 1,
           }}
         >
           Liked by ({likes.length})
           <IconButton
-            size="small"
             onClick={() => setLikesDialogOpen(false)}
             aria-label="Close likes list"
+            sx={{ width: 44, height: 44 }}
           >
-            <CloseRoundedIcon fontSize="small" />
+            <CloseRoundedIcon sx={{ fontSize: 20 }} />
           </IconButton>
         </DialogTitle>
         <DialogContent dividers sx={{ p: 0 }}>
@@ -500,9 +477,9 @@ function PostCard({ post, onPostUpdated }) {
                 <ListItemAvatar>
                   <Avatar
                     sx={{
-                      width: 32,
-                      height: 32,
-                      bgcolor: 'primary.main',
+                      width: 34,
+                      height: 34,
+                      background: BLUE_GRADIENT,
                       fontSize: '0.875rem',
                       fontWeight: 700,
                     }}
@@ -536,15 +513,16 @@ function PostCard({ post, onPostUpdated }) {
               alignItems: 'center',
               justifyContent: 'space-between',
               py: 1,
+              pr: 1,
             }}
           >
             @{post.username}
             <IconButton
-              size="small"
               onClick={() => setImagePreviewOpen(false)}
               aria-label="Close image preview"
+              sx={{ width: 44, height: 44 }}
             >
-              <CloseRoundedIcon fontSize="small" />
+              <CloseRoundedIcon sx={{ fontSize: 20 }} />
             </IconButton>
           </DialogTitle>
           <DialogContent sx={{ p: 1, textAlign: 'center', bgcolor: '#0f172a' }}>
