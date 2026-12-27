@@ -11,7 +11,14 @@ import {
 } from '@mui/material'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth.js'
-import { BLUE_GRADIENT } from '../theme.js'
+import {
+  ACCENT_COLORS,
+  APP_COLUMN_WIDTH,
+  HEADING_FONT,
+  SOFT_SHADOWS,
+} from '../theme.js'
+import { getAvatarColor } from '../utils/avatarColor.js'
+import { getAvatarImageUrl } from '../utils/optimizeImageUrl.js'
 import BrandLogo from './BrandLogo.jsx'
 
 function TopBar() {
@@ -31,18 +38,16 @@ function TopBar() {
       sx={{
         bgcolor: 'transparent',
         boxShadow: 'none',
+        zIndex: (theme) => theme.zIndex.appBar,
       }}
     >
       <Box
         sx={{
           width: '100%',
-          maxWidth: 420,
+          maxWidth: APP_COLUMN_WIDTH,
           mx: 'auto',
-          bgcolor: '#ffffff',
-          borderBottom: '1px solid #e6ecf5',
-          borderLeft: { xs: 'none', sm: '1px solid #e6ecf5' },
-          borderRight: { xs: 'none', sm: '1px solid #e6ecf5' },
-          boxShadow: '0 2px 10px rgba(15, 23, 42, 0.04)',
+          bgcolor: ACCENT_COLORS.card,
+          boxShadow: SOFT_SHADOWS.topBar,
         }}
       >
         <Toolbar
@@ -72,10 +77,12 @@ function TopBar() {
               variant="subtitle2"
               component="span"
               sx={{
+                fontFamily: HEADING_FONT,
                 fontWeight: 700,
-                color: 'text.secondary',
-                borderLeft: '1px solid',
-                borderColor: 'divider',
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+                color: ACCENT_COLORS.burgundy,
+                borderLeft: `1px solid ${ACCENT_COLORS.borderSubtle}`,
                 pl: 1,
                 lineHeight: 1.1,
               }}
@@ -101,13 +108,17 @@ function TopBar() {
                   sx={{ width: 44, height: 44, p: 0 }}
                 >
                   <Avatar
+                    src={getAvatarImageUrl(user.avatarUrl) || undefined}
+                    alt={user.displayName || user.username}
+                    slotProps={{ img: { loading: 'lazy' } }}
                     sx={{
                       width: 34,
                       height: 34,
-                      background: BLUE_GRADIENT,
-                      color: '#ffffff',
+                      bgcolor: getAvatarColor(user.username),
+                      color: ACCENT_COLORS.cream,
                       fontSize: '0.875rem',
                       fontWeight: 700,
+                      border: `1px solid ${ACCENT_COLORS.borderSubtle}`,
                     }}
                   >
                     {user.username.charAt(0).toUpperCase()}
@@ -118,9 +129,12 @@ function TopBar() {
               <Tooltip title="Log out">
                 <IconButton
                   onClick={handleLogout}
-                  color="default"
                   aria-label="Log out"
-                  sx={{ width: 44, height: 44 }}
+                  sx={{
+                    width: 44,
+                    height: 44,
+                    color: ACCENT_COLORS.burgundy,
+                  }}
                 >
                   <LogoutRoundedIcon sx={{ fontSize: 20 }} />
                 </IconButton>
@@ -139,7 +153,7 @@ function TopBar() {
                 component={RouterLink}
                 to="/login"
                 size="small"
-                color="inherit"
+                color="primary"
                 sx={{ px: 1.5, minHeight: 44 }}
               >
                 Log in
@@ -152,8 +166,6 @@ function TopBar() {
                 sx={{
                   px: 1.75,
                   minHeight: 44,
-                  background: BLUE_GRADIENT,
-                  boxShadow: 'none',
                 }}
               >
                 Sign up

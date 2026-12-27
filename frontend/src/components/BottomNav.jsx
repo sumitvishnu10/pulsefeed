@@ -3,7 +3,12 @@ import HomeRoundedIcon from '@mui/icons-material/HomeRounded'
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded'
 import { Box, ButtonBase, Paper, Typography } from '@mui/material'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { BLUE_GRADIENT } from '../theme.js'
+import {
+  ACCENT_COLORS,
+  APP_COLUMN_WIDTH,
+  SHAPE_RADII,
+  SOFT_SHADOWS,
+} from '../theme.js'
 
 function BottomNav() {
   const location = useLocation()
@@ -11,7 +16,10 @@ function BottomNav() {
 
   const isFeed = location.pathname === '/'
   const isCreate = location.pathname === '/create'
-  const isProfile = location.pathname === '/profile'
+  const isProfile =
+    location.pathname === '/profile' ||
+    location.pathname.startsWith('/profile/') ||
+    location.pathname.startsWith('/user/')
 
   return (
     <Box
@@ -22,23 +30,25 @@ function BottomNav() {
         right: 0,
         zIndex: (theme) => theme.zIndex.appBar,
         pointerEvents: 'none',
+        px: '12px',
+        pb: 'calc(12px + env(safe-area-inset-bottom, 0px))',
       }}
     >
       <Paper
-        elevation={8}
+        elevation={0}
         sx={{
           pointerEvents: 'auto',
           width: '100%',
-          maxWidth: 420,
+          maxWidth: APP_COLUMN_WIDTH - 24,
           mx: 'auto',
-          background: BLUE_GRADIENT,
-          borderRadius: { xs: 0, sm: '12px 12px 0 0' },
+          bgcolor: ACCENT_COLORS.burgundy,
+          borderRadius: SHAPE_RADII.pill,
           px: '12px',
           height: 60,
           display: 'grid',
           gridTemplateColumns: '1fr auto 1fr',
           alignItems: 'center',
-          boxShadow: '0 -4px 18px rgba(37, 99, 235, 0.24)',
+          boxShadow: SOFT_SHADOWS.nav,
         }}
       >
         <ButtonBase
@@ -47,15 +57,16 @@ function BottomNav() {
           sx={{
             flexDirection: 'column',
             gap: 0.25,
-            minWidth: 64,
-            minHeight: 46,
+            minWidth: 68,
+            minHeight: 44,
             px: 2,
-            borderRadius: 999,
+            borderRadius: SHAPE_RADII.pill,
             justifySelf: 'center',
-            color: '#ffffff',
-            opacity: isFeed ? 1 : 0.78,
-            bgcolor: isFeed ? 'rgba(255, 255, 255, 0.18)' : 'transparent',
+            color: ACCENT_COLORS.cream,
+            opacity: isFeed ? 1 : 0.8,
+            bgcolor: isFeed ? ACCENT_COLORS.darkBurgundy : 'transparent',
             transition: 'all 0.18s ease',
+            '&:active': { transform: 'scale(0.96)' },
           }}
         >
           <HomeRoundedIcon sx={{ fontSize: 20 }} />
@@ -76,35 +87,34 @@ function BottomNav() {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            mt: -2.5,
+            mt: -1.75,
           }}
         >
           <ButtonBase
             onClick={() => navigate('/create')}
             aria-label="Create post"
             sx={{
-              width: 48,
-              height: 48,
+              width: 46,
+              height: 46,
               borderRadius: '50%',
-              background: isCreate ? '#ffffff' : BLUE_GRADIENT,
-              color: isCreate ? 'primary.main' : '#ffffff',
-              border: '3px solid #ffffff',
-              boxShadow: '0 4px 14px rgba(15, 23, 42, 0.22)',
-              transition: 'transform 0.18s ease',
-              '&:hover': {
-                transform: 'translateY(-1px)',
+              bgcolor: ACCENT_COLORS.darkBurgundy,
+              color: ACCENT_COLORS.cream,
+              border: `2px solid ${isCreate ? ACCENT_COLORS.cream : ACCENT_COLORS.softPink}`,
+              transition: 'transform 0.18s ease, background-color 0.18s ease',
+              '&:active': {
+                transform: 'scale(0.95)',
               },
             }}
           >
-            <AddRoundedIcon sx={{ fontSize: 24 }} />
+            <AddRoundedIcon sx={{ fontSize: 23 }} />
           </ButtonBase>
           <Typography
             variant="caption"
             sx={{
-              color: '#ffffff',
+              color: ACCENT_COLORS.cream,
               fontSize: '0.7rem',
               fontWeight: isCreate ? 700 : 500,
-              opacity: isCreate ? 1 : 0.9,
+              opacity: isCreate ? 1 : 0.88,
               mt: 0.25,
               lineHeight: 1,
             }}
@@ -119,15 +129,16 @@ function BottomNav() {
           sx={{
             flexDirection: 'column',
             gap: 0.25,
-            minWidth: 64,
-            minHeight: 46,
+            minWidth: 68,
+            minHeight: 44,
             px: 2,
-            borderRadius: 999,
+            borderRadius: SHAPE_RADII.pill,
             justifySelf: 'center',
-            color: '#ffffff',
-            opacity: isProfile ? 1 : 0.78,
-            bgcolor: isProfile ? 'rgba(255, 255, 255, 0.18)' : 'transparent',
+            color: ACCENT_COLORS.cream,
+            opacity: isProfile ? 1 : 0.8,
+            bgcolor: isProfile ? ACCENT_COLORS.darkBurgundy : 'transparent',
             transition: 'all 0.18s ease',
+            '&:active': { transform: 'scale(0.96)' },
           }}
         >
           <PersonRoundedIcon sx={{ fontSize: 20 }} />

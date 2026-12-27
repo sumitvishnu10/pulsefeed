@@ -1,5 +1,7 @@
 import { Box, Card, CardContent, Skeleton, Stack } from '@mui/material'
 
+import { SHAPE_RADII } from '../theme.js'
+
 function FeedSkeleton({ count = 3 }) {
   return (
     <Stack spacing={1.5}>
@@ -19,7 +21,7 @@ function FeedSkeleton({ count = 3 }) {
               <Skeleton
                 variant="rectangular"
                 height={160}
-                sx={{ borderRadius: '10px' }}
+                sx={{ borderRadius: `${SHAPE_RADII.image}px` }}
               />
             </Stack>
           </CardContent>

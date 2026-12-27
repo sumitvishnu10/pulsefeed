@@ -1,8 +1,11 @@
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded'
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
 import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded'
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded'
-import SendRoundedIcon from '@mui/icons-material/SendRounded'
+import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded'
+import PersonAddRoundedIcon from '@mui/icons-material/PersonAddRounded'
+import RocketLaunchRoundedIcon from '@mui/icons-material/RocketLaunchRounded'
+import ShareRoundedIcon from '@mui/icons-material/ShareRounded'
 import {
   Alert,
   Avatar,
@@ -10,26 +13,39 @@ import {
   Button,
   Card,
   CardContent,
-  Collapse,
-  Dialog,
-  DialogContent,
-  DialogTitle,
   Divider,
   IconButton,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemText,
+  Link,
+  Snackbar,
   Stack,
-  TextField,
-  Tooltip,
   Typography,
 } from '@mui/material'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Link as RouterLink } from 'react-router-dom'
 import { apiRequest } from '../api/client.js'
 import { useAuth } from '../context/useAuth.js'
-import { BLUE_GRADIENT } from '../theme.js'
-import { formatFullDate, formatRelativeTime } from '../utils/formatTime.js'
+import {
+  ACCENT_COLORS,
+  APP_COLUMN_WIDTH,
+  HEADING_FONT,
+  SHAPE_RADII,
+  SOFT_SHADOWS,
+} from '../theme.js'
+import { getAvatarColor } from '../utils/avatarColor.js'
+import { formatFullDate } from '../utils/formatTime.js'
+import {
+  getAvatarImageUrl,
+  getFeedImageUrl,
+} from '../utils/optimizeImageUrl.js'
+import PostActionSheet from './post/PostActionSheet.jsx'
+import PostCommentsSection from './post/PostCommentsSection.jsx'
+import {
+  ConfirmDeleteDialog,
+  ImageLightboxDialog,
+  LikesListDialog,
+  PostDetailsDialog,
+  ReportPostDialog,
+} from './post/PostDialogs.jsx'
 
 function formatLikedSummary(likes) {
   if (!likes.length) return ''
@@ -40,22 +56,69 @@ function formatLikedSummary(likes) {
   return `Liked by @${likes[0].username} and ${likes.length - 1} others`
 }
 
-function PostCard({ post, onPostUpdated }) {
-  const { user } = useAuth()
+function isPostCurrentlyBoosted(boostedUntil) {
+  if (!boostedUntil) return false
+  const ms = new Date(boostedUntil).getTime()
+  return Number.isFinite(ms) && ms > Date.now()
+}
+
+function PostCard({ post, onPostUpdated, onPostDeleted, onPostSaveToggled }) {
+  const { user, toggleFollowUser, toggleSavePost } = useAuth()
   const likeInFlightRef = useRef(false)
   const commentInFlightRef = useRef(false)
+  const boostInFlightRef = useRef(false)
+  const shareInFlightRef = useRef(false)
 
   const [commentsOpen, setCommentsOpen] = useState(false)
   const [likesDialogOpen, setLikesDialogOpen] = useState(false)
   const [imagePreviewOpen, setImagePreviewOpen] = useState(false)
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false)
+  const [reportDialogOpen, setReportDialogOpen] = useState(false)
+  const [reportReason, setReportReason] = useState('Spam')
+  const [reportSubmitting, setReportSubmitting] = useState(false)
+  const [reportError, setReportError] = useState('')
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [likePopping, setLikePopping] = useState(false)
   const [commentText, setCommentText] = useState('')
   const [commentSending, setCommentSending] = useState(false)
   const [actionError, setActionError] = useState('')
+  const [snackbarMessage, setSnackbarMessage] = useState('')
+  const [nowTick, setNowTick] = useState(() => Date.now())
+
+  useEffect(() => {
+    if (!post.boostedUntil) return undefined
+    const expiryMs = new Date(post.boostedUntil).getTime()
+    const remaining = expiryMs - Date.now()
+    if (!Number.isFinite(remaining) || remaining <= 0) return undefined
+
+    // Re-render right after boost expiry so the Boosted badge clears automatically.
+    const timer = setTimeout(
+      () => setNowTick(Date.now()),
+      Math.min(remaining + 50, 2147483647)
+    )
+    return () => clearTimeout(timer)
+  }, [post.boostedUntil])
 
   const likes = post.likes || []
   const comments = post.comments || []
   const isLiked = likes.some((entry) => entry.userId === user.id)
+  const isOwnPost = post.userId === user.id
+  const isFollowingAuthor = (user.followingIds || []).includes(post.userId)
+  const isSaved = (user.savedPostIds || []).includes(post.id)
+  const isBoosted = Boolean(
+    post.boostedUntil && new Date(post.boostedUntil).getTime() > nowTick
+  )
+  const boostAlreadyActive =
+    isBoosted || isPostCurrentlyBoosted(post.boostedUntil)
+  const avatarSrc = getAvatarImageUrl(
+    isOwnPost ? user.avatarUrl || post.authorAvatarUrl : post.authorAvatarUrl
+  )
+  const displayName = isOwnPost
+    ? user.displayName || post.authorDisplayName || post.username
+    : post.authorDisplayName || post.username
+  const profilePath = `/user/${encodeURIComponent(post.userId)}`
 
   async function handleToggleLike() {
     if (likeInFlightRef.current) return
@@ -95,6 +158,71 @@ function PostCard({ post, onPostUpdated }) {
       setActionError(err.message || 'Could not update like. Please try again.')
     } finally {
       likeInFlightRef.current = false
+    }
+  }
+
+  async function handleToggleFollow() {
+    if (isOwnPost) return
+    setActionError('')
+    try {
+      await toggleFollowUser(post.userId)
+    } catch (err) {
+      setActionError(err.message || 'Could not update follow status.')
+    }
+  }
+
+  async function handleToggleSave() {
+    setSheetOpen(false)
+    setActionError('')
+    try {
+      const data = await toggleSavePost(post.id)
+      if (!data) return
+      setSnackbarMessage(data.saved ? 'Post saved' : 'Removed from saved')
+      onPostSaveToggled?.(post.id, data.saved)
+    } catch (err) {
+      setActionError(err.message || 'Could not update saved state.')
+    }
+  }
+
+  async function handleCopyLink() {
+    setSheetOpen(false)
+    const postUrl = `${window.location.origin}/post/${post.id}`
+    try {
+      await navigator.clipboard.writeText(postUrl)
+      setSnackbarMessage('Link copied to clipboard')
+    } catch {
+      setActionError('Could not copy link to clipboard.')
+    }
+  }
+
+  function handleOpenDetails() {
+    setSheetOpen(false)
+    setDetailsDialogOpen(true)
+  }
+
+  function handleOpenReport() {
+    setSheetOpen(false)
+    setReportReason('Spam')
+    setReportError('')
+    setReportDialogOpen(true)
+  }
+
+  async function handleReportSubmit(event) {
+    event.preventDefault()
+    if (reportSubmitting) return
+    setReportError('')
+    setReportSubmitting(true)
+    try {
+      const data = await apiRequest(`/posts/${post.id}/report`, {
+        method: 'POST',
+        body: JSON.stringify({ reason: reportReason }),
+      })
+      setReportDialogOpen(false)
+      setSnackbarMessage(data.message || 'Report submitted')
+    } catch (err) {
+      setReportError(err.message || 'Could not submit report.')
+    } finally {
+      setReportSubmitting(false)
     }
   }
 
@@ -146,42 +274,265 @@ function PostCard({ post, onPostUpdated }) {
     }
   }
 
+  async function handleBoostPost() {
+    setSheetOpen(false)
+    if (!isOwnPost || boostInFlightRef.current) return
+    boostInFlightRef.current = true
+    setActionError('')
+
+    try {
+      const data = await apiRequest(`/posts/${post.id}/boost`, {
+        method: 'POST',
+      })
+      setNowTick(Date.now())
+      onPostUpdated?.(data.post)
+      setSnackbarMessage('Post boosted for 24 hours')
+    } catch (err) {
+      setActionError(err.message || 'Could not boost post.')
+    } finally {
+      boostInFlightRef.current = false
+    }
+  }
+
+  async function handleDeletePost() {
+    setDeleting(true)
+    setActionError('')
+    try {
+      await apiRequest(`/posts/${post.id}`, {
+        method: 'DELETE',
+      })
+      setDeleteDialogOpen(false)
+      onPostDeleted?.(post.id)
+    } catch (err) {
+      setActionError(err.message || 'Could not delete post.')
+      setDeleteDialogOpen(false)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  async function handleShare() {
+    if (shareInFlightRef.current) return
+    setActionError('')
+
+    const shareUrl = `${window.location.origin}/post/${post.id}`
+    let shared = false
+    let viaClipboard = false
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${displayName} on PulseFeed`,
+          text: post.text || `Check out @${post.username}'s post on PulseFeed`,
+          url: shareUrl,
+        })
+        shared = true
+      } catch (err) {
+        if (err?.name === 'AbortError') return
+      }
+    }
+
+    if (!shared) {
+      try {
+        await navigator.clipboard.writeText(shareUrl)
+        shared = true
+        viaClipboard = true
+      } catch {
+        setActionError('Could not copy post link.')
+        return
+      }
+    }
+
+    if (!shared) return
+
+    shareInFlightRef.current = true
+    try {
+      const data = await apiRequest(`/posts/${post.id}/share`, {
+        method: 'POST',
+      })
+      onPostUpdated?.(data.post)
+      setSnackbarMessage(
+        viaClipboard ? 'Post link copied to clipboard' : 'Post shared'
+      )
+    } catch (err) {
+      setSnackbarMessage(
+        viaClipboard ? 'Post link copied to clipboard' : 'Post shared'
+      )
+      setActionError(err.message || 'Could not update share count.')
+    } finally {
+      shareInFlightRef.current = false
+    }
+  }
+
+  const boostStatusText = boostAlreadyActive
+    ? `Active until ${formatFullDate(post.boostedUntil)}`
+    : post.boostedUntil
+      ? `Expired (${formatFullDate(post.boostedUntil)})`
+      : 'Not boosted'
+
   return (
-    <Card>
-      <CardContent sx={{ p: '12px', '&:last-child': { pb: '12px' } }}>
+    <Card
+      sx={{
+        ...(boostAlreadyActive && {
+          boxShadow: `0 0 0 2px ${ACCENT_COLORS.softPink}, ${SOFT_SHADOWS.card}`,
+        }),
+      }}
+    >
+      <CardContent sx={{ p: '14px', '&:last-child': { pb: '14px' } }}>
         <Stack spacing={1.25}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-            <Avatar
+          {boostAlreadyActive && (
+            <Box
               sx={{
-                width: 36,
-                height: 36,
-                background: BLUE_GRADIENT,
-                fontSize: '0.875rem',
-                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                alignSelf: 'flex-start',
+                gap: 0.5,
+                px: 1.25,
+                py: 0.35,
+                borderRadius: 999,
+                bgcolor: ACCENT_COLORS.boostBg,
+                border: '1px solid',
+                borderColor: ACCENT_COLORS.boost,
+                color: ACCENT_COLORS.boostText,
+              }}
+            >
+              <RocketLaunchRoundedIcon
+                sx={{ fontSize: 14, color: ACCENT_COLORS.boost }}
+              />
+              <Typography
+                variant="caption"
+                sx={{ fontSize: '11.5px', fontWeight: 700, lineHeight: 1 }}
+              >
+                Boosted
+              </Typography>
+            </Box>
+          )}
+
+          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+            <Box
+              component={RouterLink}
+              to={profilePath}
+              aria-label={`View @${post.username} profile`}
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                minWidth: 44,
+                minHeight: 44,
+                ml: -0.5,
+                textDecoration: 'none',
                 flexShrink: 0,
               }}
             >
-              {post.username.charAt(0).toUpperCase()}
-            </Avatar>
+              <Avatar
+                src={avatarSrc || undefined}
+                alt={displayName}
+                slotProps={{ img: { loading: 'lazy' } }}
+                sx={{
+                  width: 36,
+                  height: 36,
+                  bgcolor: getAvatarColor(post.username),
+                  fontSize: '0.875rem',
+                  fontWeight: 700,
+                }}
+              >
+                {post.username.charAt(0).toUpperCase()}
+              </Avatar>
+            </Box>
 
             <Box sx={{ minWidth: 0, flex: 1 }}>
-              <Typography
-                variant="subtitle2"
-                fontWeight={700}
-                noWrap
-                sx={{ fontSize: '14px', lineHeight: 1.25 }}
+              <Link
+                component={RouterLink}
+                to={profilePath}
+                underline="hover"
+                color="text.primary"
+                sx={{
+                  display: 'block',
+                  fontFamily: HEADING_FONT,
+                  fontWeight: 700,
+                  fontSize: '15px',
+                  lineHeight: 1.25,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {displayName}
+              </Link>
+              <Link
+                component={RouterLink}
+                to={profilePath}
+                underline="hover"
+                color="text.secondary"
+                sx={{
+                  display: 'block',
+                  fontSize: '12px',
+                  lineHeight: 1.3,
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
               >
                 @{post.username}
-              </Typography>
-              <Tooltip title={formatFullDate(post.createdAt)} placement="right">
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ display: 'inline-block', fontSize: '12px' }}
+              </Link>
+              <Link
+                component={RouterLink}
+                to={`/post/${post.id}`}
+                underline="hover"
+                color="text.secondary"
+                sx={{
+                  display: 'inline-block',
+                  fontSize: '11.5px',
+                  lineHeight: 1.3,
+                }}
+              >
+                {formatFullDate(post.createdAt)}
+              </Link>
+            </Box>
+
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                flexShrink: 0,
+                mr: -0.5,
+              }}
+            >
+              {!isOwnPost && (
+                <Button
+                  type="button"
+                  variant="outlined"
+                  color={isFollowingAuthor ? 'inherit' : 'primary'}
+                  onClick={handleToggleFollow}
+                  startIcon={
+                    isFollowingAuthor ? (
+                      <CheckRoundedIcon sx={{ fontSize: 15 }} />
+                    ) : (
+                      <PersonAddRoundedIcon sx={{ fontSize: 15 }} />
+                    )
+                  }
+                  sx={{
+                    minHeight: 44,
+                    px: 1.5,
+                    fontSize: '12px',
+                    ...(isFollowingAuthor && {
+                      borderColor: ACCENT_COLORS.borderSubtle,
+                      color: ACCENT_COLORS.darkBurgundy,
+                      bgcolor: ACCENT_COLORS.softPinkBg,
+                    }),
+                  }}
                 >
-                  {formatRelativeTime(post.createdAt)}
-                </Typography>
-              </Tooltip>
+                  {isFollowingAuthor ? 'Following' : 'Follow'}
+                </Button>
+              )}
+
+              <IconButton
+                onClick={() => setSheetOpen(true)}
+                aria-label="Post actions"
+                sx={{ width: 44, height: 44 }}
+              >
+                <MoreVertRoundedIcon sx={{ fontSize: 20 }} />
+              </IconButton>
             </Box>
           </Box>
 
@@ -212,17 +563,15 @@ function PostCard({ post, onPostUpdated }) {
               }}
               aria-label={`View full image from @${post.username}`}
               sx={{
-                borderRadius: '10px',
+                borderRadius: `${SHAPE_RADII.image}px`,
                 overflow: 'hidden',
-                border: '1px solid',
-                borderColor: 'divider',
-                bgcolor: 'grey.100',
+                bgcolor: ACCENT_COLORS.surfaceMuted,
                 cursor: 'pointer',
               }}
             >
               <Box
                 component="img"
-                src={post.imageUrl}
+                src={getFeedImageUrl(post.imageUrl)}
                 alt={`Post by @${post.username}`}
                 loading="lazy"
                 sx={{
@@ -242,57 +591,87 @@ function PostCard({ post, onPostUpdated }) {
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1,
+                justifyContent: 'space-between',
+                gap: 0.75,
                 flexWrap: 'wrap',
               }}
             >
-              <Button
-                type="button"
-                color={isLiked ? 'error' : 'inherit'}
-                onClick={handleToggleLike}
-                startIcon={
-                  isLiked ? (
-                    <FavoriteRoundedIcon
-                      className={likePopping ? 'like-pop' : ''}
-                      sx={{ fontSize: 18 }}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                <Button
+                  type="button"
+                  onClick={handleToggleLike}
+                  startIcon={
+                    isLiked ? (
+                      <FavoriteRoundedIcon
+                        className={likePopping ? 'like-pop' : ''}
+                        sx={{ fontSize: 18, color: ACCENT_COLORS.like }}
+                      />
+                    ) : (
+                      <FavoriteBorderRoundedIcon
+                        sx={{ fontSize: 18, color: ACCENT_COLORS.like }}
+                      />
+                    )
+                  }
+                  sx={{
+                    minWidth: 44,
+                    minHeight: 44,
+                    px: 1.5,
+                    borderRadius: 999,
+                    fontSize: '13px',
+                    bgcolor: isLiked
+                      ? ACCENT_COLORS.likeBg
+                      : ACCENT_COLORS.surfaceMuted,
+                    color: isLiked ? ACCENT_COLORS.likeText : 'text.secondary',
+                  }}
+                >
+                  {post.likesCount}
+                </Button>
+
+                <Button
+                  type="button"
+                  onClick={() => setCommentsOpen((prev) => !prev)}
+                  aria-expanded={commentsOpen}
+                  aria-label="Toggle comments"
+                  startIcon={
+                    <ChatBubbleOutlineRoundedIcon
+                      sx={{ fontSize: 18, color: ACCENT_COLORS.comment }}
                     />
-                  ) : (
-                    <FavoriteBorderRoundedIcon sx={{ fontSize: 18 }} />
-                  )
-                }
-                sx={{
-                  minWidth: 44,
-                  minHeight: 44,
-                  px: 1.75,
-                  borderRadius: 999,
-                  fontSize: '13px',
-                  bgcolor: isLiked ? 'rgba(244, 63, 94, 0.1)' : '#f1f5f9',
-                  color: isLiked ? 'error.main' : 'text.secondary',
-                }}
-              >
-                {post.likesCount}
-              </Button>
+                  }
+                  sx={{
+                    minWidth: 44,
+                    minHeight: 44,
+                    px: 1.5,
+                    borderRadius: 999,
+                    fontSize: '13px',
+                    bgcolor: commentsOpen
+                      ? ACCENT_COLORS.commentBg
+                      : ACCENT_COLORS.surfaceMuted,
+                    color: commentsOpen
+                      ? ACCENT_COLORS.comment
+                      : 'text.secondary',
+                  }}
+                >
+                  {post.commentsCount}
+                </Button>
+              </Box>
 
               <Button
                 type="button"
-                color={commentsOpen ? 'primary' : 'inherit'}
-                onClick={() => setCommentsOpen((prev) => !prev)}
-                aria-expanded={commentsOpen}
-                aria-label="Toggle comments"
-                startIcon={
-                  <ChatBubbleOutlineRoundedIcon sx={{ fontSize: 18 }} />
-                }
+                color="inherit"
+                onClick={handleShare}
+                aria-label="Share post"
+                startIcon={<ShareRoundedIcon sx={{ fontSize: 18 }} />}
                 sx={{
                   minWidth: 44,
                   minHeight: 44,
-                  px: 1.75,
+                  px: 1.5,
                   borderRadius: 999,
                   fontSize: '13px',
-                  bgcolor: commentsOpen ? 'rgba(37, 99, 235, 0.1)' : '#f1f5f9',
-                  color: commentsOpen ? 'primary.main' : 'text.secondary',
+                  bgcolor: ACCENT_COLORS.surfaceMuted,
+                  color: 'text.secondary',
                 }}
               >
-                {post.commentsCount}
+                {post.sharesCount ?? 0}
               </Button>
             </Box>
 
@@ -320,226 +699,106 @@ function PostCard({ post, onPostUpdated }) {
 
           {actionError && <Alert severity="error">{actionError}</Alert>}
 
-          <Collapse in={commentsOpen} timeout="auto" unmountOnExit>
-            <Stack spacing={1.25} sx={{ pt: 0.5 }}>
-              <Divider />
-
-              {comments.length === 0 ? (
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ fontSize: '13px' }}
-                >
-                  No comments yet. Be the first to comment!
-                </Typography>
-              ) : (
-                <Stack spacing={1}>
-                  {comments.map((comment) => (
-                    <Box
-                      key={comment.id}
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'flex-start',
-                        gap: 1,
-                      }}
-                    >
-                      <Avatar
-                        sx={{
-                          width: 28,
-                          height: 28,
-                          fontSize: '0.75rem',
-                          background: BLUE_GRADIENT,
-                          fontWeight: 700,
-                          mt: 0.25,
-                          flexShrink: 0,
-                        }}
-                      >
-                        {comment.username.charAt(0).toUpperCase()}
-                      </Avatar>
-                      <Box
-                        sx={{
-                          flex: 1,
-                          minWidth: 0,
-                          bgcolor: '#f1f5f9',
-                          borderRadius: '10px',
-                          px: 1.25,
-                          py: 0.875,
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            display: 'flex',
-                            alignItems: 'baseline',
-                            justifyContent: 'space-between',
-                            gap: 1,
-                          }}
-                        >
-                          <Typography variant="caption" fontWeight={700} noWrap>
-                            @{comment.username}
-                          </Typography>
-                          <Tooltip title={formatFullDate(comment.createdAt)}>
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                              sx={{ flexShrink: 0 }}
-                            >
-                              {formatRelativeTime(comment.createdAt)}
-                            </Typography>
-                          </Tooltip>
-                        </Box>
-                        <Typography
-                          variant="body2"
-                          sx={{
-                            mt: 0.25,
-                            fontSize: '13px',
-                            whiteSpace: 'pre-line',
-                            wordBreak: 'break-word',
-                          }}
-                        >
-                          {comment.text}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  ))}
-                </Stack>
-              )}
-
-              <Box
-                component="form"
-                onSubmit={handleCommentSubmit}
-                noValidate
-                sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}
-              >
-                <TextField
-                  size="small"
-                  placeholder="Write a comment..."
-                  value={commentText}
-                  onChange={(e) => {
-                    setCommentText(e.target.value)
-                    if (actionError) setActionError('')
-                  }}
-                  slotProps={{
-                    htmlInput: { maxLength: 500, style: { fontSize: '14px' } },
-                  }}
-                  disabled={commentSending}
-                  sx={{
-                    '& .MuiOutlinedInput-root': {
-                      borderRadius: 999,
-                      bgcolor: '#f1f5f9',
-                      minHeight: 44,
-                    },
-                  }}
-                  fullWidth
-                />
-                <IconButton
-                  type="submit"
-                  color="primary"
-                  disabled={!commentText.trim() || commentSending}
-                  aria-label="Send comment"
-                  sx={{ width: 44, height: 44 }}
-                >
-                  <SendRoundedIcon sx={{ fontSize: 20 }} />
-                </IconButton>
-              </Box>
-            </Stack>
-          </Collapse>
+          <PostCommentsSection
+            open={commentsOpen}
+            comments={comments}
+            commentText={commentText}
+            onCommentTextChange={(value) => {
+              setCommentText(value)
+              if (actionError) setActionError('')
+            }}
+            onCommentSubmit={handleCommentSubmit}
+            commentSending={commentSending}
+          />
         </Stack>
       </CardContent>
 
-      <Dialog
+      <PostActionSheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        isSaved={isSaved}
+        isOwnPost={isOwnPost}
+        boostAlreadyActive={boostAlreadyActive}
+        onToggleSave={handleToggleSave}
+        onOpenDetails={handleOpenDetails}
+        onCopyLink={handleCopyLink}
+        onBoost={handleBoostPost}
+        onOpenDelete={() => {
+          setSheetOpen(false)
+          setDeleteDialogOpen(true)
+        }}
+        onOpenReport={handleOpenReport}
+      />
+
+      <PostDetailsDialog
+        open={detailsDialogOpen}
+        onClose={() => setDetailsDialogOpen(false)}
+        post={post}
+        displayName={displayName}
+        avatarSrc={avatarSrc}
+        profilePath={profilePath}
+        boostAlreadyActive={boostAlreadyActive}
+        boostStatusText={boostStatusText}
+      />
+
+      <ReportPostDialog
+        open={reportDialogOpen}
+        onClose={() => !reportSubmitting && setReportDialogOpen(false)}
+        username={post.username}
+        reason={reportReason}
+        onReasonChange={setReportReason}
+        onSubmit={handleReportSubmit}
+        submitting={reportSubmitting}
+        error={reportError}
+      />
+
+      <ConfirmDeleteDialog
+        open={deleteDialogOpen}
+        onClose={() => !deleting && setDeleteDialogOpen(false)}
+        onConfirm={handleDeletePost}
+        deleting={deleting}
+      />
+
+      <LikesListDialog
         open={likesDialogOpen}
         onClose={() => setLikesDialogOpen(false)}
-        fullWidth
-        maxWidth="xs"
-      >
-        <DialogTitle
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            py: 1,
-            pr: 1,
-          }}
-        >
-          Liked by ({likes.length})
-          <IconButton
-            onClick={() => setLikesDialogOpen(false)}
-            aria-label="Close likes list"
-            sx={{ width: 44, height: 44 }}
-          >
-            <CloseRoundedIcon sx={{ fontSize: 20 }} />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent dividers sx={{ p: 0 }}>
-          <List dense>
-            {likes.map((like) => (
-              <ListItem key={like.userId}>
-                <ListItemAvatar>
-                  <Avatar
-                    sx={{
-                      width: 34,
-                      height: 34,
-                      background: BLUE_GRADIENT,
-                      fontSize: '0.875rem',
-                      fontWeight: 700,
-                    }}
-                  >
-                    {like.username.charAt(0).toUpperCase()}
-                  </Avatar>
-                </ListItemAvatar>
-                <ListItemText
-                  primary={`@${like.username}`}
-                  secondary={
-                    like.createdAt ? formatRelativeTime(like.createdAt) : ''
-                  }
-                  slotProps={{ primary: { fontWeight: 600 } }}
-                />
-              </ListItem>
-            ))}
-          </List>
-        </DialogContent>
-      </Dialog>
+        likes={likes}
+      />
 
       {post.imageUrl && (
-        <Dialog
+        <ImageLightboxDialog
           open={imagePreviewOpen}
           onClose={() => setImagePreviewOpen(false)}
-          maxWidth="md"
-          fullWidth
-        >
-          <DialogTitle
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              py: 1,
-              pr: 1,
-            }}
-          >
-            @{post.username}
-            <IconButton
-              onClick={() => setImagePreviewOpen(false)}
-              aria-label="Close image preview"
-              sx={{ width: 44, height: 44 }}
-            >
-              <CloseRoundedIcon sx={{ fontSize: 20 }} />
-            </IconButton>
-          </DialogTitle>
-          <DialogContent sx={{ p: 1, textAlign: 'center', bgcolor: '#0f172a' }}>
-            <Box
-              component="img"
-              src={post.imageUrl}
-              alt={`Full view of post by @${post.username}`}
-              sx={{
-                maxWidth: '100%',
-                maxHeight: '78vh',
-                objectFit: 'contain',
-                borderRadius: 1,
-              }}
-            />
-          </DialogContent>
-        </Dialog>
+          imageUrl={post.imageUrl}
+          username={post.username}
+        />
       )}
+
+      <Snackbar
+        open={Boolean(snackbarMessage)}
+        autoHideDuration={2500}
+        onClose={() => setSnackbarMessage('')}
+        message={snackbarMessage}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        slotProps={{
+          content: {
+            sx: {
+              width: '100%',
+              borderRadius: `${SHAPE_RADII.input}px`,
+              bgcolor: ACCENT_COLORS.darkBurgundy,
+              color: ACCENT_COLORS.cream,
+            },
+          },
+        }}
+        sx={{
+          mb: 10,
+          left: 0,
+          right: 0,
+          mx: 'auto',
+          width: 'calc(100% - 24px)',
+          maxWidth: APP_COLUMN_WIDTH - 24,
+        }}
+      />
     </Card>
   )
 }

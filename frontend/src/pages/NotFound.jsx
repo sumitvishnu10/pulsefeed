@@ -2,7 +2,6 @@ import HomeRoundedIcon from '@mui/icons-material/HomeRounded'
 import { Box, Button, Card, CardContent, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
 import AppShell from '../components/AppShell.jsx'
-import { BLUE_GRADIENT } from '../theme.js'
 
 function NotFound() {
   return (
@@ -29,8 +28,6 @@ function NotFound() {
               variant="contained"
               startIcon={<HomeRoundedIcon sx={{ fontSize: 18 }} />}
               sx={{
-                background: BLUE_GRADIENT,
-                boxShadow: 'none',
                 px: 3,
                 minHeight: 44,
               }}

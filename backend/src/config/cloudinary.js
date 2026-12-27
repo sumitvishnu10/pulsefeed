@@ -1,12 +1,16 @@
 import { v2 as cloudinary } from 'cloudinary'
 import { AppError } from '../utils/AppError.js'
 
-function ensureCloudinaryConfig() {
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME
-  const apiKey = process.env.CLOUDINARY_API_KEY
-  const apiSecret = process.env.CLOUDINARY_API_SECRET
+function hasCloudinaryEnv() {
+  return Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET
+  )
+}
 
-  if (!cloudName || !apiKey || !apiSecret) {
+function ensureCloudinaryConfig() {
+  if (!hasCloudinaryEnv()) {
     throw new AppError(
       'Cloudinary image upload is not configured. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET to backend/.env.',
       500
@@ -14,9 +18,9 @@ function ensureCloudinaryConfig() {
   }
 
   cloudinary.config({
-    cloud_name: cloudName,
-    api_key: apiKey,
-    api_secret: apiSecret,
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
   })
 }
 
@@ -44,4 +48,14 @@ export function uploadBufferToCloudinary(buffer, folder = 'pulsefeed/posts') {
 
     stream.end(buffer)
   })
+}
+
+export async function deleteFromCloudinary(publicId) {
+  if (!publicId || !hasCloudinaryEnv()) return
+  try {
+    ensureCloudinaryConfig()
+    await cloudinary.uploader.destroy(publicId, { resource_type: 'image' })
+  } catch (err) {
+    console.warn('[Cloudinary] Cleanup skipped:', err.message)
+  }
 }

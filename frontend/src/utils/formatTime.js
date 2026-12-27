@@ -28,5 +28,11 @@ export function formatRelativeTime(dateInput) {
 export function formatFullDate(dateInput) {
   const date = new Date(dateInput)
   if (Number.isNaN(date.getTime())) return ''
-  return date.toLocaleString()
+  return date.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
 }

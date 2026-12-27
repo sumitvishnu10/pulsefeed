@@ -4,6 +4,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js'
 import authRoutes from './routes/authRoutes.js'
 import healthRoutes from './routes/healthRoutes.js'
 import postRoutes from './routes/postRoutes.js'
+import userRoutes from './routes/userRoutes.js'
 import { AppError } from './utils/AppError.js'
 
 const app = express()
@@ -32,6 +33,7 @@ app.use(express.json())
 app.use('/api', healthRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/posts', postRoutes)
+app.use('/api/users', userRoutes)
 
 app.use(notFoundHandler)
 app.use(errorHandler)

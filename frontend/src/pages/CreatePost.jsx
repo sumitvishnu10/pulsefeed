@@ -3,6 +3,7 @@ import { Box, Button, Stack, Typography } from '@mui/material'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import AppShell from '../components/AppShell.jsx'
 import CreatePostCard from '../components/CreatePostCard.jsx'
+import { ACCENT_COLORS, SOFT_SHADOWS } from '../theme.js'
 
 function CreatePost() {
   const navigate = useNavigate()
@@ -22,9 +23,8 @@ function CreatePost() {
             to="/"
             startIcon={<ArrowBackRoundedIcon sx={{ fontSize: 18 }} />}
             sx={{
-              bgcolor: '#ffffff',
-              border: '1px solid',
-              borderColor: 'divider',
+              bgcolor: ACCENT_COLORS.card,
+              boxShadow: SOFT_SHADOWS.card,
               px: 2,
               minHeight: 44,
             }}

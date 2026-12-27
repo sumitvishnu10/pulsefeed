@@ -1,6 +1,10 @@
 import { Box, Typography } from '@mui/material'
+import { ACCENT_COLORS, HEADING_FONT } from '../theme.js'
 
-function BrandLogo({ size = 30, showText = true }) {
+function BrandLogo({ size = 30, showText = true, invert = false }) {
+  const boxFill = invert ? ACCENT_COLORS.cream : ACCENT_COLORS.burgundy
+  const strokeColor = invert ? ACCENT_COLORS.burgundy : ACCENT_COLORS.cream
+
   return (
     <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1.25 }}>
       <Box
@@ -11,10 +15,10 @@ function BrandLogo({ size = 30, showText = true }) {
         sx={{ width: size, height: size, flexShrink: 0 }}
         aria-hidden="true"
       >
-        <rect width="36" height="36" rx="10" fill="#2563EB" />
+        <rect width="36" height="36" rx="6" fill={boxFill} />
         <path
           d="M8 19h4.5l2.5-6 4 12 2.5-6H28"
-          stroke="#FFFFFF"
+          stroke={strokeColor}
           strokeWidth="2.6"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -25,9 +29,11 @@ function BrandLogo({ size = 30, showText = true }) {
           variant="h6"
           component="span"
           sx={{
-            fontWeight: 800,
-            letterSpacing: '-0.02em',
-            color: 'text.primary',
+            fontFamily: HEADING_FONT,
+            fontWeight: 700,
+            letterSpacing: '0.02em',
+            textTransform: 'uppercase',
+            color: invert ? ACCENT_COLORS.cream : 'text.primary',
           }}
         >
           PulseFeed

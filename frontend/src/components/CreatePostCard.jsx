@@ -19,7 +19,10 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { apiRequest } from '../api/client.js'
 import { useAuth } from '../context/useAuth.js'
-import { BLUE_GRADIENT } from '../theme.js'
+import { ACCENT_COLORS, APP_COLUMN_WIDTH, SHAPE_RADII } from '../theme.js'
+import { getAvatarColor } from '../utils/avatarColor.js'
+import { getAvatarImageUrl } from '../utils/optimizeImageUrl.js'
+import SectionHeading from './SectionHeading.jsx'
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -145,33 +148,26 @@ function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
           onSubmit={handleSubmit}
           noValidate
         >
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <Typography
-              variant="subtitle2"
-              fontWeight={700}
-              sx={{ fontSize: 15 }}
-            >
-              Create Post
-            </Typography>
-            {text.length > 0 && (
-              <Typography variant="caption" color="text.secondary">
-                {text.length}/1000
-              </Typography>
-            )}
-          </Box>
+          <SectionHeading
+            title="Create Post"
+            right={
+              text.length > 0 ? (
+                <Typography variant="caption" color="text.secondary">
+                  {text.length}/1000
+                </Typography>
+              ) : null
+            }
+          />
 
           <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.25 }}>
             <Avatar
+              src={getAvatarImageUrl(user.avatarUrl) || undefined}
+              alt={user.displayName || user.username}
+              slotProps={{ img: { loading: 'lazy' } }}
               sx={{
                 width: 36,
                 height: 36,
-                background: BLUE_GRADIENT,
+                bgcolor: getAvatarColor(user.username),
                 fontSize: '0.875rem',
                 fontWeight: 700,
                 mt: 0.25,
@@ -202,8 +198,8 @@ function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
               }}
               sx={{
                 '& .MuiOutlinedInput-root': {
-                  bgcolor: '#f1f5f9',
-                  borderRadius: '12px',
+                  bgcolor: ACCENT_COLORS.surfaceMuted,
+                  borderRadius: `${SHAPE_RADII.input}px`,
                   fontSize: '14px',
                 },
                 '& .MuiOutlinedInput-notchedOutline': {
@@ -211,7 +207,7 @@ function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
                 },
                 '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline':
                   {
-                    borderColor: '#cbd5e1',
+                    borderColor: ACCENT_COLORS.borderStrong,
                   },
                 '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline':
                   {
@@ -226,11 +222,9 @@ function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
             <Box
               sx={{
                 position: 'relative',
-                borderRadius: '10px',
+                borderRadius: `${SHAPE_RADII.image}px`,
                 overflow: 'hidden',
-                border: '1px solid',
-                borderColor: 'divider',
-                bgcolor: 'grey.100',
+                bgcolor: ACCENT_COLORS.surfaceMuted,
               }}
             >
               <Box
@@ -253,9 +247,9 @@ function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
                   right: 6,
                   width: 44,
                   height: 44,
-                  bgcolor: 'rgba(15, 23, 42, 0.72)',
-                  color: '#fff',
-                  '&:hover': { bgcolor: 'rgba(15, 23, 42, 0.9)' },
+                  bgcolor: ACCENT_COLORS.overlayDark,
+                  color: ACCENT_COLORS.cream,
+                  '&:hover': { bgcolor: ACCENT_COLORS.overlayDarkHover },
                 }}
               >
                 <CloseRoundedIcon sx={{ fontSize: 20 }} />
@@ -318,11 +312,9 @@ function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
                 borderRadius: 999,
                 px: 3,
                 minHeight: 44,
-                boxShadow: 'none',
-                background: BLUE_GRADIENT,
                 '&.Mui-disabled': {
-                  background: '#e2e8f0',
-                  color: '#64748b',
+                  bgcolor: ACCENT_COLORS.surfaceMuted,
+                  color: ACCENT_COLORS.textSecondary,
                 },
               }}
             >
@@ -337,6 +329,14 @@ function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
         anchorEl={emojiAnchor}
         onClose={() => setEmojiAnchor(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        slotProps={{
+          paper: {
+            sx: {
+              maxWidth: APP_COLUMN_WIDTH - 24,
+              borderRadius: '12px',
+            },
+          },
+        }}
       >
         <Box
           sx={{

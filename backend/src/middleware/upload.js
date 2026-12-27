@@ -27,3 +27,8 @@ const upload = multer({
 })
 
 export const uploadSingleImage = upload.single('image')
+
+export const uploadProfileImages = upload.fields([
+  { name: 'avatar', maxCount: 1 },
+  { name: 'banner', maxCount: 1 },
+])

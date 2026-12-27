@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken'
 import { getJwtSecret } from '../middleware/auth.js'
 import User from '../models/User.js'
 import { AppError } from '../utils/AppError.js'
+import { formatAuthUser } from '../utils/formatUser.js'
 import {
   validateLoginInput,
   validateSignupInput,
@@ -13,15 +14,6 @@ function signToken(user) {
     getJwtSecret(),
     { expiresIn: '7d' }
   )
-}
-
-function formatUser(user) {
-  return {
-    id: user._id.toString(),
-    username: user.username,
-    email: user.email,
-    createdAt: user.createdAt,
-  }
 }
 
 export async function signup(req, res, next) {
@@ -46,7 +38,7 @@ export async function signup(req, res, next) {
 
     res.status(201).json({
       token,
-      user: formatUser(user),
+      user: formatAuthUser(user),
     })
   } catch (error) {
     next(error)
@@ -71,7 +63,7 @@ export async function login(req, res, next) {
 
     res.json({
       token,
-      user: formatUser(user),
+      user: formatAuthUser(user),
     })
   } catch (error) {
     next(error)
@@ -84,6 +76,14 @@ export function getMe(req, res) {
       id: req.user.id,
       username: req.user.username,
       email: req.user.email,
+      displayName: req.user.displayName,
+      bio: req.user.bio,
+      avatarUrl: req.user.avatarUrl,
+      bannerUrl: req.user.bannerUrl,
+      followersCount: req.user.followersCount,
+      followingCount: req.user.followingCount,
+      followingIds: req.user.followingIds || [],
+      savedPostIds: req.user.savedPostIds || [],
       createdAt: req.user.createdAt,
     },
   })

@@ -43,6 +43,25 @@ const commentSchema = new mongoose.Schema(
   }
 )
 
+const reportSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    reason: {
+      type: String,
+      required: [true, 'Report reason is required'],
+      enum: ['Spam', 'Abuse', 'Inappropriate', 'Other'],
+    },
+  },
+  {
+    _id: false,
+    timestamps: { createdAt: true, updatedAt: false },
+  }
+)
+
 const postSchema = new mongoose.Schema(
   {
     userId: {
@@ -78,6 +97,21 @@ const postSchema = new mongoose.Schema(
       type: [commentSchema],
       default: [],
     },
+    sharesCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    boostedUntil: {
+      type: Date,
+      default: null,
+      index: true,
+    },
+    reports: {
+      type: [reportSchema],
+      default: [],
+      select: false,
+    },
   },
   {
     timestamps: true,
@@ -86,6 +120,10 @@ const postSchema = new mongoose.Schema(
 )
 
 postSchema.index({ createdAt: -1, _id: -1 })
+postSchema.index({ userId: 1, createdAt: -1, _id: -1 })
+postSchema.index({ 'likes.userId': 1, createdAt: -1, _id: -1 })
+postSchema.index({ boostedUntil: -1, createdAt: -1, _id: -1 })
+postSchema.index({ userId: 1, boostedUntil: -1 })
 
 const Post = mongoose.model('Post', postSchema)
 

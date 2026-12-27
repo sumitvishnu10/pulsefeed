@@ -29,12 +29,54 @@ const userSchema = new mongoose.Schema(
       minlength: [6, 'Password must be at least 6 characters'],
       select: false,
     },
+    displayName: {
+      type: String,
+      trim: true,
+      maxlength: [50, 'Display name cannot exceed 50 characters'],
+      default: '',
+    },
+    bio: {
+      type: String,
+      trim: true,
+      maxlength: [200, 'Bio cannot exceed 200 characters'],
+      default: '',
+    },
+    avatarUrl: {
+      type: String,
+      default: '',
+    },
+    avatarPublicId: {
+      type: String,
+      default: '',
+    },
+    bannerUrl: {
+      type: String,
+      default: '',
+    },
+    bannerPublicId: {
+      type: String,
+      default: '',
+    },
+    followers: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+      default: [],
+    },
+    following: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+      default: [],
+    },
+    savedPosts: {
+      type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Post' }],
+      default: [],
+    },
   },
   {
     timestamps: true,
     collection: 'users',
   }
 )
+
+userSchema.index({ createdAt: -1 })
 
 userSchema.pre('save', async function hashPassword() {
   if (!this.isModified('password')) return
