@@ -19,7 +19,12 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { apiRequest } from '../api/client.js'
 import { useAuth } from '../context/useAuth.js'
-import { ACCENT_COLORS, APP_COLUMN_WIDTH, SHAPE_RADII } from '../theme.js'
+import {
+  ACCENT_COLORS,
+  APP_COLUMN_WIDTH,
+  SHAPE_RADII,
+  SOFT_SHADOWS,
+} from '../theme.js'
 import { getAvatarColor } from '../utils/avatarColor.js'
 import { getAvatarImageUrl } from '../utils/optimizeImageUrl.js'
 import SectionHeading from './SectionHeading.jsx'
@@ -168,6 +173,9 @@ function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
                 width: 36,
                 height: 36,
                 bgcolor: getAvatarColor(user.username),
+                color: ACCENT_COLORS.white,
+                border: `2px solid ${ACCENT_COLORS.card}`,
+                boxShadow: `0 0 0 1.5px ${ACCENT_COLORS.indigo}`,
                 fontSize: '0.875rem',
                 fontWeight: 700,
                 mt: 0.25,
@@ -248,7 +256,7 @@ function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
                   width: 44,
                   height: 44,
                   bgcolor: ACCENT_COLORS.overlayDark,
-                  color: ACCENT_COLORS.cream,
+                  color: ACCENT_COLORS.white,
                   '&:hover': { bgcolor: ACCENT_COLORS.overlayDarkHover },
                 }}
               >
@@ -312,9 +320,13 @@ function CreatePostCard({ onPostCreated, inputRef, autoFocus = false }) {
                 borderRadius: 999,
                 px: 3,
                 minHeight: 44,
+                bgcolor: ACCENT_COLORS.orange,
+                color: ACCENT_COLORS.darkIndigo,
+                boxShadow: SOFT_SHADOWS.orangeButton,
+                '&:hover': { bgcolor: ACCENT_COLORS.orangeHover },
                 '&.Mui-disabled': {
                   bgcolor: ACCENT_COLORS.surfaceMuted,
-                  color: ACCENT_COLORS.textSecondary,
+                  color: ACCENT_COLORS.secondary,
                 },
               }}
             >

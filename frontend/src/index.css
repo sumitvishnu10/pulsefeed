@@ -9,8 +9,8 @@ body,
 #root {
   min-height: 100%;
   margin: 0;
-  background-color: #efe4d8;
-  color: #231a18;
+  background-color: #eceaf5;
+  color: #261a66;
   font-family:
     'Inter',
     -apple-system,
@@ -19,6 +19,14 @@ body,
     Roboto,
     sans-serif;
   overflow-x: clip;
+}
+
+@media (max-width: 600px) {
+  html,
+  body,
+  #root {
+    background-color: #f6f5fb;
+  }
 }
 
 @keyframes likePop {

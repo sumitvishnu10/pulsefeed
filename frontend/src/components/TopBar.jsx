@@ -7,16 +7,10 @@ import {
   IconButton,
   Toolbar,
   Tooltip,
-  Typography,
 } from '@mui/material'
 import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth.js'
-import {
-  ACCENT_COLORS,
-  APP_COLUMN_WIDTH,
-  HEADING_FONT,
-  SOFT_SHADOWS,
-} from '../theme.js'
+import { ACCENT_COLORS, APP_COLUMN_WIDTH, SOFT_SHADOWS } from '../theme.js'
 import { getAvatarColor } from '../utils/avatarColor.js'
 import { getAvatarImageUrl } from '../utils/optimizeImageUrl.js'
 import BrandLogo from './BrandLogo.jsx'
@@ -46,7 +40,8 @@ function TopBar() {
           width: '100%',
           maxWidth: APP_COLUMN_WIDTH,
           mx: 'auto',
-          bgcolor: ACCENT_COLORS.card,
+          bgcolor: ACCENT_COLORS.background,
+          borderBottom: `1px solid ${ACCENT_COLORS.borderSubtle}`,
           boxShadow: SOFT_SHADOWS.topBar,
         }}
       >
@@ -67,28 +62,11 @@ function TopBar() {
               textDecoration: 'none',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 1,
               minWidth: 0,
               minHeight: 44,
             }}
           >
-            <BrandLogo size={26} />
-            <Typography
-              variant="subtitle2"
-              component="span"
-              sx={{
-                fontFamily: HEADING_FONT,
-                fontWeight: 700,
-                letterSpacing: '0.04em',
-                textTransform: 'uppercase',
-                color: ACCENT_COLORS.burgundy,
-                borderLeft: `1px solid ${ACCENT_COLORS.borderSubtle}`,
-                pl: 1,
-                lineHeight: 1.1,
-              }}
-            >
-              Social
-            </Typography>
+            <BrandLogo />
           </Box>
 
           {isAuthenticated ? (
@@ -115,10 +93,11 @@ function TopBar() {
                       width: 34,
                       height: 34,
                       bgcolor: getAvatarColor(user.username),
-                      color: ACCENT_COLORS.cream,
+                      color: ACCENT_COLORS.white,
                       fontSize: '0.875rem',
                       fontWeight: 700,
-                      border: `1px solid ${ACCENT_COLORS.borderSubtle}`,
+                      border: `2px solid ${ACCENT_COLORS.card}`,
+                      boxShadow: `0 0 0 1.5px ${ACCENT_COLORS.indigo}`,
                     }}
                   >
                     {user.username.charAt(0).toUpperCase()}
@@ -133,7 +112,8 @@ function TopBar() {
                   sx={{
                     width: 44,
                     height: 44,
-                    color: ACCENT_COLORS.burgundy,
+                    color: ACCENT_COLORS.secondary,
+                    '&:hover': { color: ACCENT_COLORS.indigo },
                   }}
                 >
                   <LogoutRoundedIcon sx={{ fontSize: 20 }} />
@@ -153,7 +133,7 @@ function TopBar() {
                 component={RouterLink}
                 to="/login"
                 size="small"
-                color="primary"
+                variant="outlined"
                 sx={{ px: 1.5, minHeight: 44 }}
               >
                 Log in

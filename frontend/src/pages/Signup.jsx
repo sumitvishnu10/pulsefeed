@@ -18,13 +18,7 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom'
 import AppShell from '../components/AppShell.jsx'
 import BrandLogo from '../components/BrandLogo.jsx'
 import { useAuth } from '../context/useAuth.js'
-import {
-  ACCENT_COLORS,
-  BURGUNDY_CONCENTRIC_PANEL,
-  BURGUNDY_PANEL_FIELD_SX,
-  HEADING_FONT,
-  SOFT_SHADOWS,
-} from '../theme.js'
+import { ACCENT_COLORS, SOFT_SHADOWS } from '../theme.js'
 
 function Signup() {
   const { signup } = useAuth()
@@ -73,44 +67,40 @@ function Signup() {
   }
 
   return (
-    <AppShell>
-      <Box sx={{ py: 1.5 }}>
+    <AppShell authMode>
+      <Stack spacing={2} sx={{ width: '100%' }}>
+        <Box sx={{ px: 0.5 }}>
+          <BrandLogo invert fontSize="1.6rem" />
+        </Box>
+
         <Card
           sx={{
-            ...BURGUNDY_CONCENTRIC_PANEL,
+            bgcolor: ACCENT_COLORS.card,
             boxShadow: SOFT_SHADOWS.panel,
             '&:hover': { boxShadow: SOFT_SHADOWS.panel },
           }}
         >
-          <CardContent sx={{ p: '16px', py: 3, '&:last-child': { pb: 3 } }}>
+          <CardContent sx={{ p: '20px', py: 3, '&:last-child': { pb: 3 } }}>
             <Stack
               spacing={2}
               component="form"
               onSubmit={handleSubmit}
               noValidate
             >
-              <Box sx={{ textAlign: 'center' }}>
-                <BrandLogo size={32} invert />
+              <Box>
                 <Typography
                   variant="h5"
                   sx={{
-                    mt: 1.5,
-                    fontFamily: HEADING_FONT,
-                    fontWeight: 700,
-                    letterSpacing: '0.02em',
-                    textTransform: 'uppercase',
-                    color: ACCENT_COLORS.cream,
+                    fontWeight: 800,
+                    color: 'text.primary',
                   }}
                 >
                   Create your account
                 </Typography>
                 <Typography
                   variant="body2"
-                  sx={{
-                    mt: 0.5,
-                    fontSize: '14px',
-                    color: ACCENT_COLORS.softPink,
-                  }}
+                  color="text.secondary"
+                  sx={{ mt: 0.5, fontSize: '14px' }}
                 >
                   Join PulseFeed and start sharing updates
                 </Typography>
@@ -126,7 +116,6 @@ function Signup() {
                 helperText="3-30 characters (letters, numbers, _, ., -)"
                 required
                 fullWidth
-                sx={BURGUNDY_PANEL_FIELD_SX}
               />
 
               <TextField
@@ -137,7 +126,6 @@ function Signup() {
                 autoComplete="email"
                 required
                 fullWidth
-                sx={BURGUNDY_PANEL_FIELD_SX}
               />
 
               <TextField
@@ -149,7 +137,6 @@ function Signup() {
                 helperText="At least 6 characters"
                 required
                 fullWidth
-                sx={BURGUNDY_PANEL_FIELD_SX}
                 slotProps={{
                   input: {
                     endAdornment: (
@@ -163,7 +150,7 @@ function Signup() {
                           sx={{
                             width: 44,
                             height: 44,
-                            color: ACCENT_COLORS.textSecondary,
+                            color: 'text.secondary',
                           }}
                         >
                           {showPassword ? (
@@ -184,11 +171,11 @@ function Signup() {
                 disabled={submitting}
                 fullWidth
                 sx={{
-                  minHeight: 44,
-                  bgcolor: ACCENT_COLORS.darkBurgundy,
-                  color: ACCENT_COLORS.cream,
-                  border: `1px solid ${ACCENT_COLORS.softPink}`,
-                  '&:hover': { bgcolor: ACCENT_COLORS.textPrimary },
+                  minHeight: 46,
+                  bgcolor: ACCENT_COLORS.orange,
+                  color: ACCENT_COLORS.darkIndigo,
+                  boxShadow: SOFT_SHADOWS.orangeButton,
+                  '&:hover': { bgcolor: ACCENT_COLORS.orangeHover },
                 }}
               >
                 {submitting ? 'Creating account...' : 'Sign up'}
@@ -197,16 +184,16 @@ function Signup() {
               <Typography
                 variant="body2"
                 textAlign="center"
-                sx={{ fontSize: '14px', color: ACCENT_COLORS.softPink }}
+                sx={{ fontSize: '14px', color: 'text.secondary' }}
               >
                 Already have an account?{' '}
                 <Link
                   component={RouterLink}
                   to="/login"
-                  underline="hover"
+                  underline="always"
                   fontWeight={700}
                   sx={{
-                    color: ACCENT_COLORS.cream,
+                    color: ACCENT_COLORS.indigo,
                     display: 'inline-flex',
                     alignItems: 'center',
                     minHeight: 44,
@@ -218,7 +205,7 @@ function Signup() {
             </Stack>
           </CardContent>
         </Card>
-      </Box>
+      </Stack>
     </AppShell>
   )
 }

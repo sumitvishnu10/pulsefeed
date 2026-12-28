@@ -1,9 +1,14 @@
 import { Box } from '@mui/material'
-import { ACCENT_COLORS, APP_COLUMN_WIDTH } from '../theme.js'
+import {
+  ACCENT_COLORS,
+  APP_COLUMN_WIDTH,
+  AUTH_GRADIENT,
+  SOFT_SHADOWS,
+} from '../theme.js'
 import BottomNav from './BottomNav.jsx'
 import TopBar from './TopBar.jsx'
 
-function AppShell({ children }) {
+function AppShell({ children, authMode = false }) {
   return (
     <Box
       sx={{
@@ -13,55 +18,15 @@ function AppShell({ children }) {
         minHeight: '100dvh',
         position: 'relative',
         overflowX: 'clip',
-        borderLeft: {
-          xs: 'none',
-          sm: `1px solid ${ACCENT_COLORS.borderLight}`,
-        },
-        borderRight: {
-          xs: 'none',
-          sm: `1px solid ${ACCENT_COLORS.borderLight}`,
-        },
+        ...(authMode
+          ? { background: AUTH_GRADIENT }
+          : { bgcolor: ACCENT_COLORS.background }),
+        boxShadow: { xs: 'none', sm: SOFT_SHADOWS.card },
         display: 'flex',
         flexDirection: 'column',
       }}
     >
-      {/* Fixed to the 420px column instead of background-attachment: fixed for mobile reliability */}
-      <Box
-        aria-hidden="true"
-        sx={{
-          position: 'fixed',
-          top: 0,
-          bottom: 0,
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: '100%',
-          maxWidth: APP_COLUMN_WIDTH,
-          pointerEvents: 'none',
-          zIndex: 0,
-          overflow: 'hidden',
-          bgcolor: ACCENT_COLORS.background,
-        }}
-      >
-        <Box
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: "url('/bg-light.jpg')",
-            backgroundRepeat: 'repeat-y',
-            backgroundPosition: 'top center',
-            backgroundSize: '100% auto',
-          }}
-        />
-        <Box
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            bgcolor: ACCENT_COLORS.backgroundOverlay,
-          }}
-        />
-      </Box>
-
-      <TopBar />
+      {!authMode && <TopBar />}
 
       <Box
         component="main"
@@ -69,16 +34,23 @@ function AppShell({ children }) {
           position: 'relative',
           zIndex: 1,
           width: '100%',
-          px: '12px',
-          pt: '12px',
-          pb: 'calc(108px + env(safe-area-inset-bottom, 0px))',
+          px: authMode ? '20px' : '12px',
+          pt: authMode ? '24px' : '12px',
+          pb: authMode
+            ? '32px'
+            : 'calc(108px + env(safe-area-inset-bottom, 0px))',
           flex: 1,
+          ...(authMode && {
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+          }),
         }}
       >
         {children}
       </Box>
 
-      <BottomNav />
+      {!authMode && <BottomNav />}
     </Box>
   )
 }

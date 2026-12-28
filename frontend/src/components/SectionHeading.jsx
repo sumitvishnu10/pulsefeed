@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material'
-import { ACCENT_COLORS, HEADING_FONT } from '../theme.js'
+import { ACCENT_COLORS } from '../theme.js'
 
 function SectionHeading({ title, right = null }) {
   return (
@@ -14,12 +14,9 @@ function SectionHeading({ title, right = null }) {
         variant="subtitle1"
         component="h2"
         sx={{
-          fontFamily: HEADING_FONT,
           fontWeight: 700,
-          fontSize: '15px',
-          letterSpacing: '0.05em',
-          textTransform: 'uppercase',
-          color: ACCENT_COLORS.burgundy,
+          fontSize: '14px',
+          color: ACCENT_COLORS.indigo,
           lineHeight: 1.2,
           flexShrink: 0,
         }}

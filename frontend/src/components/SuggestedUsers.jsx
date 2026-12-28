@@ -222,7 +222,7 @@ function SuggestedUsers() {
                     <Button
                       type="button"
                       variant="outlined"
-                      color={isFollowing ? 'inherit' : 'primary'}
+                      color={isFollowing ? 'inherit' : 'secondary'}
                       onClick={() => handleFollow(candidate.id)}
                       fullWidth
                       startIcon={
@@ -237,10 +237,10 @@ function SuggestedUsers() {
                         minHeight: 44,
                         fontSize: '12px',
                         px: 1.5,
+                        borderColor: ACCENT_COLORS.borderSubtle,
+                        color: ACCENT_COLORS.indigo,
                         ...(isFollowing && {
-                          borderColor: 'divider',
-                          color: 'text.secondary',
-                          bgcolor: ACCENT_COLORS.surfaceMuted,
+                          bgcolor: ACCENT_COLORS.indigoSoftBg,
                         }),
                       }}
                     >

@@ -15,8 +15,7 @@ import {
 import { Link as RouterLink } from 'react-router-dom'
 import {
   ACCENT_COLORS,
-  BURGUNDY_CONCENTRIC_PANEL,
-  HEADING_FONT,
+  PROFILE_HEADER_GRADIENT,
   SHAPE_RADII,
   SOFT_SHADOWS,
 } from '../theme.js'
@@ -50,9 +49,11 @@ function ProfileHeader({
         overflow: 'hidden',
         mx: '-12px',
         mt: '-12px',
+        border: 'none',
         borderRadius: `0 0 ${SHAPE_RADII.profileBottom}px ${SHAPE_RADII.profileBottom}px`,
+        background: PROFILE_HEADER_GRADIENT,
+        color: ACCENT_COLORS.white,
         boxShadow: SOFT_SHADOWS.panel,
-        ...BURGUNDY_CONCENTRIC_PANEL,
         '&:hover': {
           boxShadow: SOFT_SHADOWS.panel,
         },
@@ -82,7 +83,7 @@ function ProfileHeader({
                 top: 10,
                 left: 12,
                 bgcolor: ACCENT_COLORS.overlayDark,
-                color: ACCENT_COLORS.cream,
+                color: ACCENT_COLORS.white,
                 px: 1.75,
                 minHeight: 44,
                 fontSize: '12.5px',
@@ -102,11 +103,11 @@ function ProfileHeader({
               startIcon={<ArrowBackRoundedIcon sx={{ fontSize: 18 }} />}
               sx={{
                 bgcolor: ACCENT_COLORS.statRowBg,
-                color: ACCENT_COLORS.cream,
+                color: ACCENT_COLORS.white,
                 px: 1.75,
                 minHeight: 44,
                 fontSize: '12.5px',
-                '&:hover': { bgcolor: ACCENT_COLORS.darkBurgundy },
+                '&:hover': { bgcolor: ACCENT_COLORS.darkIndigo },
               }}
             >
               Back to Feed
@@ -142,8 +143,8 @@ function ProfileHeader({
               width: 72,
               height: 72,
               bgcolor: getAvatarColor(profile.username),
-              color: ACCENT_COLORS.cream,
-              border: `3px solid ${ACCENT_COLORS.cream}`,
+              color: ACCENT_COLORS.white,
+              border: `3px solid ${ACCENT_COLORS.white}`,
               fontSize: '1.6rem',
               fontWeight: 800,
             }}
@@ -157,11 +158,10 @@ function ProfileHeader({
             variant="h6"
             noWrap
             sx={{
-              fontFamily: HEADING_FONT,
-              fontWeight: 700,
-              fontSize: '21px',
+              fontWeight: 800,
+              fontSize: '20px',
               lineHeight: 1.2,
-              color: ACCENT_COLORS.cream,
+              color: ACCENT_COLORS.white,
             }}
           >
             {profile.displayName || profile.username}
@@ -169,7 +169,11 @@ function ProfileHeader({
           <Typography
             variant="body2"
             noWrap
-            sx={{ fontSize: '13px', color: ACCENT_COLORS.softPink, mt: 0.25 }}
+            sx={{
+              fontSize: '13px',
+              color: ACCENT_COLORS.borderSubtle,
+              mt: 0.25,
+            }}
           >
             @{profile.username}
           </Typography>
@@ -180,7 +184,7 @@ function ProfileHeader({
               sx={{
                 display: 'block',
                 mt: 0.25,
-                color: ACCENT_COLORS.navInactive,
+                color: ACCENT_COLORS.borderStrong,
               }}
             >
               {ownEmail}
@@ -197,7 +201,7 @@ function ProfileHeader({
               whiteSpace: 'pre-line',
               wordBreak: 'break-word',
               lineHeight: 1.45,
-              color: ACCENT_COLORS.cream,
+              color: ACCENT_COLORS.white,
               maxWidth: 320,
             }}
           >
@@ -212,7 +216,7 @@ function ProfileHeader({
             justifyContent: 'center',
             gap: 0.5,
             mt: 1,
-            color: ACCENT_COLORS.softPink,
+            color: ACCENT_COLORS.borderSubtle,
           }}
         >
           <CalendarMonthRoundedIcon sx={{ fontSize: 16 }} />
@@ -241,11 +245,10 @@ function ProfileHeader({
             <Typography
               variant="subtitle1"
               sx={{
-                fontFamily: HEADING_FONT,
-                fontWeight: 700,
-                fontSize: '17px',
+                fontWeight: 800,
+                fontSize: '16px',
                 lineHeight: 1.2,
-                color: ACCENT_COLORS.cream,
+                color: ACCENT_COLORS.white,
               }}
             >
               {profile.postsCount}
@@ -255,7 +258,7 @@ function ProfileHeader({
               sx={{
                 fontSize: '11.5px',
                 fontWeight: 600,
-                color: ACCENT_COLORS.softPink,
+                color: ACCENT_COLORS.borderSubtle,
               }}
             >
               Posts
@@ -271,11 +274,10 @@ function ProfileHeader({
             <Typography
               variant="subtitle1"
               sx={{
-                fontFamily: HEADING_FONT,
-                fontWeight: 700,
-                fontSize: '17px',
+                fontWeight: 800,
+                fontSize: '16px',
                 lineHeight: 1.2,
-                color: ACCENT_COLORS.cream,
+                color: ACCENT_COLORS.white,
               }}
             >
               {profile.followersCount}
@@ -285,7 +287,7 @@ function ProfileHeader({
               sx={{
                 fontSize: '11.5px',
                 fontWeight: 600,
-                color: ACCENT_COLORS.softPink,
+                color: ACCENT_COLORS.borderSubtle,
               }}
             >
               {profile.followersCount === 1 ? 'Follower' : 'Followers'}
@@ -296,11 +298,10 @@ function ProfileHeader({
             <Typography
               variant="subtitle1"
               sx={{
-                fontFamily: HEADING_FONT,
-                fontWeight: 700,
-                fontSize: '17px',
+                fontWeight: 800,
+                fontSize: '16px',
                 lineHeight: 1.2,
-                color: ACCENT_COLORS.cream,
+                color: ACCENT_COLORS.white,
               }}
             >
               {profile.followingCount}
@@ -310,7 +311,7 @@ function ProfileHeader({
               sx={{
                 fontSize: '11.5px',
                 fontWeight: 600,
-                color: ACCENT_COLORS.softPink,
+                color: ACCENT_COLORS.borderSubtle,
               }}
             >
               Following
@@ -329,10 +330,10 @@ function ProfileHeader({
                 minHeight: 44,
                 px: 3,
                 fontSize: '13px',
-                bgcolor: ACCENT_COLORS.darkBurgundy,
-                color: ACCENT_COLORS.cream,
-                border: `1px solid ${ACCENT_COLORS.softPink}`,
-                '&:hover': { bgcolor: ACCENT_COLORS.textPrimary },
+                bgcolor: ACCENT_COLORS.orange,
+                color: ACCENT_COLORS.darkIndigo,
+                boxShadow: SOFT_SHADOWS.orangeButton,
+                '&:hover': { bgcolor: ACCENT_COLORS.orangeHover },
               }}
             >
               Edit Profile
@@ -353,14 +354,14 @@ function ProfileHeader({
                 minHeight: 44,
                 px: 3,
                 fontSize: '13px',
-                borderColor: ACCENT_COLORS.softPink,
-                color: ACCENT_COLORS.cream,
+                borderColor: ACCENT_COLORS.borderSubtle,
+                color: ACCENT_COLORS.white,
                 bgcolor: isProfileFollowing
-                  ? ACCENT_COLORS.darkBurgundy
+                  ? ACCENT_COLORS.statRowBg
                   : 'transparent',
                 '&:hover': {
-                  borderColor: ACCENT_COLORS.cream,
-                  bgcolor: ACCENT_COLORS.darkBurgundy,
+                  borderColor: ACCENT_COLORS.white,
+                  bgcolor: ACCENT_COLORS.statRowBg,
                 },
               }}
             >

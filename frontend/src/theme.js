@@ -10,142 +10,99 @@ export const SHAPE_RADII = {
   pill: 999,
 }
 
-export const HEADING_FONT = "'Oswald', 'Inter', sans-serif"
 export const BODY_FONT =
   "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
 
+export const AUTH_GRADIENT =
+  'linear-gradient(180deg, #14093A 0%, #261A66 44%, #EF5F18 100%)'
+
+export const PROFILE_HEADER_GRADIENT =
+  'linear-gradient(160deg, #14093A 0%, #261A66 65%, #3A2A88 100%)'
+
 export const ACCENT_COLORS = {
-  background: '#F6EDE3',
-  backgroundOverlay: 'rgba(246, 237, 227, 0.6)',
-  card: '#FBF6EF',
-  burgundy: '#6E1F33',
-  darkBurgundy: '#4A1222',
-  cream: '#F6EDE3',
-  textPrimary: '#231A18',
-  textSecondary: '#6A5853',
-  softPink: '#EBC4C0',
-  softPinkBg: 'rgba(235, 196, 192, 0.42)',
-  burgundySoftBg: 'rgba(110, 31, 51, 0.09)',
-  borderSubtle: 'rgba(110, 31, 51, 0.18)',
-  borderLight: 'rgba(110, 31, 51, 0.12)',
-  borderStrong: 'rgba(110, 31, 51, 0.36)',
-  like: '#6E1F33',
-  likeBg: '#EBC4C0',
-  likeText: '#4A1222',
-  comment: '#6E1F33',
-  commentBg: 'rgba(235, 196, 192, 0.35)',
-  save: '#6E1F33',
-  saveBg: '#EBC4C0',
-  saveText: '#4A1222',
-  boost: '#6E1F33',
-  boostBg: '#EBC4C0',
-  boostText: '#4A1222',
-  surfaceMuted: '#EFE4D8',
-  overlayDark: 'rgba(35, 26, 24, 0.78)',
-  overlayDarkHover: 'rgba(74, 18, 34, 0.92)',
-  statRowBg: 'rgba(74, 18, 34, 0.56)',
-  statDivider: 'rgba(235, 196, 192, 0.28)',
-  navInactive: 'rgba(246, 237, 227, 0.78)',
+  background: '#F6F5FB',
+  card: '#FFFFFF',
+  indigo: '#261A66',
+  darkIndigo: '#14093A',
+  secondary: '#5F5A80',
+  orange: '#EF5F18',
+  orangeHover: '#D95312',
+  orangeSoftBg: 'rgba(239, 95, 24, 0.12)',
+  orangeText: '#B4440D',
+  indigoSoftBg: 'rgba(38, 26, 102, 0.08)',
+  pillTrack: '#ECEAF6',
+  borderSubtle: '#E6E3F2',
+  borderStrong: '#CFC9E6',
+  like: '#EF5F18',
+  likeBg: 'rgba(239, 95, 24, 0.12)',
+  likeText: '#B4440D',
+  comment: '#5F5A80',
+  commentBg: '#ECEAF6',
+  save: '#EF5F18',
+  saveBg: 'rgba(239, 95, 24, 0.12)',
+  saveText: '#B4440D',
+  boost: '#EF5F18',
+  boostBg: 'rgba(239, 95, 24, 0.12)',
+  boostText: '#14093A',
+  surfaceMuted: '#F3F1FA',
+  overlayDark: 'rgba(20, 9, 58, 0.78)',
+  overlayDarkHover: 'rgba(20, 9, 58, 0.92)',
+  statRowBg: 'rgba(20, 9, 58, 0.42)',
+  statDivider: 'rgba(246, 245, 251, 0.28)',
+  white: '#FFFFFF',
 }
 
 export const SOFT_SHADOWS = {
-  card: '0 4px 18px rgba(35, 26, 24, 0.06)',
-  cardHover: '0 8px 24px rgba(35, 26, 24, 0.09)',
-  topBar: '0 2px 12px rgba(35, 26, 24, 0.05)',
-  panel: '0 8px 24px rgba(74, 18, 34, 0.18)',
-  nav: '0 10px 28px rgba(74, 18, 34, 0.26)',
-  segmented: '0 2px 10px rgba(35, 26, 24, 0.05)',
+  card: '0 4px 16px rgba(38, 26, 102, 0.05)',
+  cardHover: '0 8px 24px rgba(38, 26, 102, 0.09)',
+  topBar: '0 2px 10px rgba(38, 26, 102, 0.04)',
+  panel: '0 8px 24px rgba(20, 9, 58, 0.22)',
+  nav: '0 8px 24px rgba(38, 26, 102, 0.10)',
+  segmented: '0 2px 8px rgba(38, 26, 102, 0.04)',
+  orangeButton: '0 4px 12px rgba(239, 95, 24, 0.24)',
 }
 
-export const BURGUNDY_CONCENTRIC_PANEL = {
-  backgroundColor: ACCENT_COLORS.burgundy,
-  color: ACCENT_COLORS.cream,
-  backgroundImage:
-    "linear-gradient(rgba(110, 31, 51, 0.68), rgba(110, 31, 51, 0.74)), url('/bg-burgundy.jpg')",
-  backgroundRepeat: 'repeat-y',
-  backgroundPosition: 'top center',
-  backgroundSize: '100% auto',
-}
-
-export const BURGUNDY_PANEL_FIELD_SX = {
-  '& .MuiOutlinedInput-root': {
-    bgcolor: ACCENT_COLORS.card,
-    color: ACCENT_COLORS.textPrimary,
-    borderRadius: `${SHAPE_RADII.input}px`,
-    '& fieldset': {
-      borderColor: ACCENT_COLORS.softPink,
-    },
-    '&:hover fieldset': {
-      borderColor: ACCENT_COLORS.cream,
-    },
-    '&.Mui-focused fieldset': {
-      borderColor: ACCENT_COLORS.cream,
-    },
-  },
-  '& .MuiInputLabel-root': {
-    color: ACCENT_COLORS.textSecondary,
-    bgcolor: ACCENT_COLORS.card,
-    px: 0.75,
-    borderRadius: '6px',
-  },
-  '& .MuiInputLabel-root.Mui-focused': {
-    color: ACCENT_COLORS.burgundy,
-    fontWeight: 700,
-  },
-  '& .MuiFormHelperText-root': {
-    color: ACCENT_COLORS.softPink,
-  },
-}
-
-export const AVATAR_PALETTE = [
-  '#6E1F33', // Burgundy
-  '#4A1222', // Dark Burgundy
-  '#8B2D45', // Wine
-  '#7C2D12', // Terracotta
-  '#5C3A21', // Espresso
-  '#7E2239', // Deep Rose
-  '#4F352E', // Cocoa
-  '#231A18', // Charcoal Ink
-]
+export const AVATAR_PALETTE = [ACCENT_COLORS.indigo]
 
 const theme = createTheme({
   palette: {
     mode: 'light',
     primary: {
-      main: '#6E1F33',
-      dark: '#4A1222',
-      light: '#EBC4C0',
-      contrastText: '#F6EDE3',
+      main: '#EF5F18',
+      dark: '#D95312',
+      light: '#FF8547',
+      contrastText: '#14093A',
     },
     secondary: {
-      main: '#4A1222',
-      contrastText: '#F6EDE3',
+      main: '#261A66',
+      dark: '#14093A',
+      contrastText: '#FFFFFF',
     },
     background: {
-      default: '#F6EDE3',
-      paper: '#FBF6EF',
+      default: '#F6F5FB',
+      paper: '#FFFFFF',
     },
     text: {
-      primary: '#231A18',
-      secondary: '#6A5853',
+      primary: '#261A66',
+      secondary: '#5F5A80',
     },
-    divider: 'rgba(110, 31, 51, 0.16)',
+    divider: '#E6E3F2',
   },
   shape: {
     borderRadius: SHAPE_RADII.card,
   },
   typography: {
     fontFamily: BODY_FONT,
-    h4: { fontFamily: HEADING_FONT, fontWeight: 700 },
-    h5: { fontFamily: HEADING_FONT, fontWeight: 700 },
-    h6: { fontFamily: HEADING_FONT, fontWeight: 700 },
-    subtitle1: { fontFamily: HEADING_FONT, fontWeight: 700 },
+    h4: { fontWeight: 800 },
+    h5: { fontWeight: 800 },
+    h6: { fontWeight: 700 },
+    subtitle1: { fontWeight: 700 },
     body1: {
       fontSize: '0.875rem',
     },
     button: {
       textTransform: 'none',
-      fontWeight: 600,
+      fontWeight: 700,
     },
   },
   components: {
@@ -155,13 +112,14 @@ const theme = createTheme({
       },
       styleOverrides: {
         root: {
-          backgroundColor: '#FBF6EF',
-          border: 'none',
+          backgroundColor: '#FFFFFF',
+          border: `1px solid ${ACCENT_COLORS.borderSubtle}`,
           boxShadow: SOFT_SHADOWS.card,
           borderRadius: SHAPE_RADII.card,
-          transition: 'box-shadow 0.2s ease, transform 0.2s ease',
+          transition: 'box-shadow 0.2s ease, border-color 0.2s ease',
           '@media (hover: hover)': {
             '&:hover': {
+              borderColor: ACCENT_COLORS.borderStrong,
               boxShadow: SOFT_SHADOWS.cardHover,
             },
           },
@@ -171,8 +129,8 @@ const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          backgroundColor: '#FBF6EF',
-          border: 'none',
+          backgroundColor: '#FFFFFF',
+          border: `1px solid ${ACCENT_COLORS.borderSubtle}`,
           boxShadow: SOFT_SHADOWS.cardHover,
           borderRadius: SHAPE_RADII.card,
         },
@@ -194,18 +152,18 @@ const theme = createTheme({
           },
         },
         containedPrimary: {
-          backgroundColor: '#6E1F33',
-          color: '#F6EDE3',
+          backgroundColor: ACCENT_COLORS.orange,
+          color: ACCENT_COLORS.darkIndigo,
           '&:hover': {
-            backgroundColor: '#4A1222',
+            backgroundColor: ACCENT_COLORS.orangeHover,
           },
         },
         outlinedPrimary: {
-          borderColor: 'rgba(110, 31, 51, 0.3)',
-          color: '#6E1F33',
+          borderColor: ACCENT_COLORS.borderSubtle,
+          color: ACCENT_COLORS.indigo,
           '&:hover': {
-            borderColor: '#6E1F33',
-            backgroundColor: 'rgba(110, 31, 51, 0.06)',
+            borderColor: ACCENT_COLORS.indigo,
+            backgroundColor: ACCENT_COLORS.indigoSoftBg,
           },
         },
       },
@@ -226,7 +184,16 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: SHAPE_RADII.input,
-          backgroundColor: '#FBF6EF',
+          backgroundColor: '#FFFFFF',
+          '& fieldset': {
+            borderColor: ACCENT_COLORS.borderSubtle,
+          },
+          '&:hover fieldset': {
+            borderColor: ACCENT_COLORS.borderStrong,
+          },
+          '&.Mui-focused fieldset': {
+            borderColor: ACCENT_COLORS.indigo,
+          },
         },
       },
     },

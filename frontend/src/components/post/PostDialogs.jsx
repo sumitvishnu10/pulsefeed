@@ -401,7 +401,7 @@ export function ImageLightboxDialog({ open, onClose, imageUrl, username }) {
         </IconButton>
       </DialogTitle>
       <DialogContent
-        sx={{ p: 1, textAlign: 'center', bgcolor: ACCENT_COLORS.textPrimary }}
+        sx={{ p: 1, textAlign: 'center', bgcolor: ACCENT_COLORS.darkIndigo }}
       >
         <Box
           component="img"

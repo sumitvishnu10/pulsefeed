@@ -54,7 +54,8 @@ function SegmentedTabs({ tabs, value, onChange, fullWidth = false }) {
         }),
         alignItems: 'center',
         overflowX: fullWidth ? 'hidden' : 'auto',
-        bgcolor: ACCENT_COLORS.card,
+        bgcolor: ACCENT_COLORS.pillTrack,
+        border: `1px solid ${ACCENT_COLORS.borderSubtle}`,
         borderRadius: SHAPE_RADII.pill,
         p: '4px',
         boxShadow: SOFT_SHADOWS.segmented,
@@ -72,7 +73,7 @@ function SegmentedTabs({ tabs, value, onChange, fullWidth = false }) {
           left: 4,
           width: 0,
           borderRadius: SHAPE_RADII.pill,
-          bgcolor: ACCENT_COLORS.burgundy,
+          bgcolor: ACCENT_COLORS.indigo,
           transition:
             'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s cubic-bezier(0.22, 1, 0.36, 1)',
           zIndex: 0,
@@ -102,7 +103,7 @@ function SegmentedTabs({ tabs, value, onChange, fullWidth = false }) {
               fontWeight: selected ? 700 : 600,
               whiteSpace: 'nowrap',
               flexShrink: 0,
-              color: selected ? ACCENT_COLORS.cream : ACCENT_COLORS.burgundy,
+              color: selected ? ACCENT_COLORS.white : ACCENT_COLORS.secondary,
               transition: 'color 0.2s ease',
             }}
           >

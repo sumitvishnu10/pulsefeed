@@ -172,12 +172,13 @@ function Home() {
             type="submit"
             aria-label="Search"
             sx={{
-              bgcolor: 'primary.main',
-              color: ACCENT_COLORS.cream,
+              bgcolor: ACCENT_COLORS.orange,
+              color: ACCENT_COLORS.darkIndigo,
               width: 44,
               height: 44,
               flexShrink: 0,
-              '&:hover': { bgcolor: 'primary.dark' },
+              boxShadow: SOFT_SHADOWS.orangeButton,
+              '&:hover': { bgcolor: ACCENT_COLORS.orangeHover },
             }}
           >
             <SearchRoundedIcon sx={{ fontSize: 20 }} />
@@ -213,8 +214,9 @@ function Home() {
                 height: 44,
                 flexShrink: 0,
                 bgcolor: ACCENT_COLORS.card,
+                border: `1px solid ${ACCENT_COLORS.borderSubtle}`,
                 boxShadow: SOFT_SHADOWS.segmented,
-                color: ACCENT_COLORS.burgundy,
+                color: ACCENT_COLORS.indigo,
               }}
             >
               <RefreshRoundedIcon sx={{ fontSize: 20 }} />
@@ -255,10 +257,12 @@ function Home() {
             }
             iconBg={
               searchQuery.trim()
-                ? ACCENT_COLORS.softPinkBg
-                : ACCENT_COLORS.burgundySoftBg
+                ? ACCENT_COLORS.orangeSoftBg
+                : ACCENT_COLORS.indigoSoftBg
             }
-            iconColor={ACCENT_COLORS.burgundy}
+            iconColor={
+              searchQuery.trim() ? ACCENT_COLORS.orange : ACCENT_COLORS.indigo
+            }
             title={
               searchQuery.trim()
                 ? 'No matching posts'

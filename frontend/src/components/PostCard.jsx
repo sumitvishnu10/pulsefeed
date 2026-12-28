@@ -27,7 +27,6 @@ import { useAuth } from '../context/useAuth.js'
 import {
   ACCENT_COLORS,
   APP_COLUMN_WIDTH,
-  HEADING_FONT,
   SHAPE_RADII,
   SOFT_SHADOWS,
 } from '../theme.js'
@@ -374,7 +373,7 @@ function PostCard({ post, onPostUpdated, onPostDeleted, onPostSaveToggled }) {
     <Card
       sx={{
         ...(boostAlreadyActive && {
-          boxShadow: `0 0 0 2px ${ACCENT_COLORS.softPink}, ${SOFT_SHADOWS.card}`,
+          boxShadow: `0 0 0 1.5px ${ACCENT_COLORS.orange}, ${SOFT_SHADOWS.card}`,
         }),
       }}
     >
@@ -432,6 +431,9 @@ function PostCard({ post, onPostUpdated, onPostDeleted, onPostSaveToggled }) {
                   width: 36,
                   height: 36,
                   bgcolor: getAvatarColor(post.username),
+                  color: ACCENT_COLORS.white,
+                  border: `2px solid ${ACCENT_COLORS.card}`,
+                  boxShadow: `0 0 0 1.5px ${ACCENT_COLORS.indigo}`,
                   fontSize: '0.875rem',
                   fontWeight: 700,
                 }}
@@ -448,9 +450,8 @@ function PostCard({ post, onPostUpdated, onPostDeleted, onPostSaveToggled }) {
                 color="text.primary"
                 sx={{
                   display: 'block',
-                  fontFamily: HEADING_FONT,
                   fontWeight: 700,
-                  fontSize: '15px',
+                  fontSize: '14.5px',
                   lineHeight: 1.25,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -502,7 +503,7 @@ function PostCard({ post, onPostUpdated, onPostDeleted, onPostSaveToggled }) {
                 <Button
                   type="button"
                   variant="outlined"
-                  color={isFollowingAuthor ? 'inherit' : 'primary'}
+                  color={isFollowingAuthor ? 'inherit' : 'secondary'}
                   onClick={handleToggleFollow}
                   startIcon={
                     isFollowingAuthor ? (
@@ -515,10 +516,10 @@ function PostCard({ post, onPostUpdated, onPostDeleted, onPostSaveToggled }) {
                     minHeight: 44,
                     px: 1.5,
                     fontSize: '12px',
+                    borderColor: ACCENT_COLORS.borderSubtle,
+                    color: ACCENT_COLORS.indigo,
                     ...(isFollowingAuthor && {
-                      borderColor: ACCENT_COLORS.borderSubtle,
-                      color: ACCENT_COLORS.darkBurgundy,
-                      bgcolor: ACCENT_COLORS.softPinkBg,
+                      bgcolor: ACCENT_COLORS.indigoSoftBg,
                     }),
                   }}
                 >
@@ -785,8 +786,8 @@ function PostCard({ post, onPostUpdated, onPostDeleted, onPostSaveToggled }) {
             sx: {
               width: '100%',
               borderRadius: `${SHAPE_RADII.input}px`,
-              bgcolor: ACCENT_COLORS.darkBurgundy,
-              color: ACCENT_COLORS.cream,
+              bgcolor: ACCENT_COLORS.darkIndigo,
+              color: ACCENT_COLORS.white,
             },
           },
         }}

@@ -1,7 +1,5 @@
 import AddRoundedIcon from '@mui/icons-material/AddRounded'
-import HomeRoundedIcon from '@mui/icons-material/HomeRounded'
-import PersonRoundedIcon from '@mui/icons-material/PersonRounded'
-import { Box, ButtonBase, Paper, Typography } from '@mui/material'
+import { Box, ButtonBase, Paper, Tooltip, Typography } from '@mui/material'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
   ACCENT_COLORS,
@@ -41,7 +39,8 @@ function BottomNav() {
           width: '100%',
           maxWidth: APP_COLUMN_WIDTH - 24,
           mx: 'auto',
-          bgcolor: ACCENT_COLORS.burgundy,
+          bgcolor: ACCENT_COLORS.card,
+          border: `1px solid ${ACCENT_COLORS.borderSubtle}`,
           borderRadius: SHAPE_RADII.pill,
           px: '12px',
           height: 60,
@@ -55,26 +54,22 @@ function BottomNav() {
           onClick={() => navigate('/')}
           aria-label="Feed"
           sx={{
-            flexDirection: 'column',
-            gap: 0.25,
             minWidth: 68,
             minHeight: 44,
             px: 2,
             borderRadius: SHAPE_RADII.pill,
             justifySelf: 'center',
-            color: ACCENT_COLORS.cream,
-            opacity: isFeed ? 1 : 0.8,
-            bgcolor: isFeed ? ACCENT_COLORS.darkBurgundy : 'transparent',
+            color: isFeed ? ACCENT_COLORS.indigo : ACCENT_COLORS.secondary,
+            bgcolor: isFeed ? ACCENT_COLORS.indigoSoftBg : 'transparent',
             transition: 'all 0.18s ease',
             '&:active': { transform: 'scale(0.96)' },
           }}
         >
-          <HomeRoundedIcon sx={{ fontSize: 20 }} />
           <Typography
-            variant="caption"
+            variant="body2"
             sx={{
-              fontSize: '0.7rem',
-              fontWeight: isFeed ? 700 : 500,
+              fontSize: '0.875rem',
+              fontWeight: isFeed ? 700 : 600,
               lineHeight: 1,
             }}
           >
@@ -82,71 +77,53 @@ function BottomNav() {
           </Typography>
         </ButtonBase>
 
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            mt: -1.75,
-          }}
-        >
+        <Tooltip title="Create post">
           <ButtonBase
             onClick={() => navigate('/create')}
             aria-label="Create post"
             sx={{
-              width: 46,
-              height: 46,
+              width: 48,
+              height: 48,
               borderRadius: '50%',
-              bgcolor: ACCENT_COLORS.darkBurgundy,
-              color: ACCENT_COLORS.cream,
-              border: `2px solid ${isCreate ? ACCENT_COLORS.cream : ACCENT_COLORS.softPink}`,
+              bgcolor: ACCENT_COLORS.orange,
+              color: ACCENT_COLORS.darkIndigo,
+              boxShadow: SOFT_SHADOWS.orangeButton,
+              outline: isCreate ? `2px solid ${ACCENT_COLORS.indigo}` : 'none',
+              outlineOffset: '2px',
               transition: 'transform 0.18s ease, background-color 0.18s ease',
+              '&:hover': {
+                bgcolor: ACCENT_COLORS.orangeHover,
+                transform: 'translateY(-1px)',
+              },
               '&:active': {
                 transform: 'scale(0.95)',
               },
             }}
           >
-            <AddRoundedIcon sx={{ fontSize: 23 }} />
+            <AddRoundedIcon sx={{ fontSize: 26 }} />
           </ButtonBase>
-          <Typography
-            variant="caption"
-            sx={{
-              color: ACCENT_COLORS.cream,
-              fontSize: '0.7rem',
-              fontWeight: isCreate ? 700 : 500,
-              opacity: isCreate ? 1 : 0.88,
-              mt: 0.25,
-              lineHeight: 1,
-            }}
-          >
-            Create
-          </Typography>
-        </Box>
+        </Tooltip>
 
         <ButtonBase
           onClick={() => navigate('/profile')}
           aria-label="Profile"
           sx={{
-            flexDirection: 'column',
-            gap: 0.25,
             minWidth: 68,
             minHeight: 44,
             px: 2,
             borderRadius: SHAPE_RADII.pill,
             justifySelf: 'center',
-            color: ACCENT_COLORS.cream,
-            opacity: isProfile ? 1 : 0.8,
-            bgcolor: isProfile ? ACCENT_COLORS.darkBurgundy : 'transparent',
+            color: isProfile ? ACCENT_COLORS.indigo : ACCENT_COLORS.secondary,
+            bgcolor: isProfile ? ACCENT_COLORS.indigoSoftBg : 'transparent',
             transition: 'all 0.18s ease',
             '&:active': { transform: 'scale(0.96)' },
           }}
         >
-          <PersonRoundedIcon sx={{ fontSize: 20 }} />
           <Typography
-            variant="caption"
+            variant="body2"
             sx={{
-              fontSize: '0.7rem',
-              fontWeight: isProfile ? 700 : 500,
+              fontSize: '0.875rem',
+              fontWeight: isProfile ? 700 : 600,
               lineHeight: 1,
             }}
           >

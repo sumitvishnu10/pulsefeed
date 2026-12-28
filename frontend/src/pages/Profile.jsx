@@ -412,12 +412,16 @@ function Profile() {
                   }
                   iconBg={
                     activeTab === 'saved'
-                      ? ACCENT_COLORS.softPinkBg
+                      ? ACCENT_COLORS.orangeSoftBg
                       : activeTab === 'liked'
-                        ? ACCENT_COLORS.softPinkBg
-                        : ACCENT_COLORS.burgundySoftBg
+                        ? ACCENT_COLORS.orangeSoftBg
+                        : ACCENT_COLORS.indigoSoftBg
                   }
-                  iconColor={ACCENT_COLORS.burgundy}
+                  iconColor={
+                    activeTab === 'saved' || activeTab === 'liked'
+                      ? ACCENT_COLORS.orange
+                      : ACCENT_COLORS.indigo
+                  }
                   title={
                     activeTab === 'saved'
                       ? 'No saved posts yet'

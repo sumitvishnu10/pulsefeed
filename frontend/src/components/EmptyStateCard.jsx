@@ -1,12 +1,12 @@
 import { Box, Card, CardContent, Typography } from '@mui/material'
-import { ACCENT_COLORS, HEADING_FONT } from '../theme.js'
+import { ACCENT_COLORS } from '../theme.js'
 
 function EmptyStateCard({
   icon,
   title,
   description,
-  iconBg = ACCENT_COLORS.burgundySoftBg,
-  iconColor = ACCENT_COLORS.burgundy,
+  iconBg = ACCENT_COLORS.indigoSoftBg,
+  iconColor = ACCENT_COLORS.indigo,
   action = null,
 }) {
   return (
@@ -37,10 +37,7 @@ function EmptyStateCard({
         >
           {icon}
         </Box>
-        <Typography
-          variant="subtitle1"
-          sx={{ fontFamily: HEADING_FONT, fontWeight: 700 }}
-        >
+        <Typography variant="subtitle1" fontWeight={700}>
           {title}
         </Typography>
         <Typography

@@ -19,7 +19,7 @@ import { apiRequest } from '../api/client.js'
 import {
   ACCENT_COLORS,
   APP_COLUMN_WIDTH,
-  BURGUNDY_CONCENTRIC_PANEL,
+  PROFILE_HEADER_GRADIENT,
   SHAPE_RADII,
 } from '../theme.js'
 import { getAvatarColor } from '../utils/avatarColor.js'
@@ -180,7 +180,9 @@ function EditProfileDialog({ open, onClose, user, onSaved }) {
                   height: 84,
                   borderRadius: `${SHAPE_RADII.image}px`,
                   overflow: 'hidden',
-                  ...(bannerPreview ? {} : BURGUNDY_CONCENTRIC_PANEL),
+                  background: bannerPreview
+                    ? undefined
+                    : PROFILE_HEADER_GRADIENT,
                 }}
               >
                 {bannerPreview && (
@@ -229,7 +231,7 @@ function EditProfileDialog({ open, onClose, user, onSaved }) {
                     minHeight: 44,
                     px: 1.5,
                     bgcolor: ACCENT_COLORS.overlayDark,
-                    color: ACCENT_COLORS.cream,
+                    color: ACCENT_COLORS.white,
                     fontSize: '12px',
                     '&:hover': { bgcolor: ACCENT_COLORS.overlayDarkHover },
                   }}
@@ -255,7 +257,8 @@ function EditProfileDialog({ open, onClose, user, onSaved }) {
                     width: 64,
                     height: 64,
                     bgcolor: getAvatarColor(user?.username),
-                    border: `3px solid ${ACCENT_COLORS.cream}`,
+                    color: ACCENT_COLORS.white,
+                    border: `3px solid ${ACCENT_COLORS.white}`,
                     fontSize: '1.4rem',
                     fontWeight: 800,
                   }}
